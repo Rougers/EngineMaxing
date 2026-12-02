@@ -1,0 +1,21 @@
+#Visual Studio
+.vs/
+*.user
+*.suo
+
+#CMake
+build/
+out/
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+
+#vcpkg
+vcpkg_installed/
+
+#Compiled files
+*.exe
+*.dll
+*.obj
+*.pdb
+*.lib
