@@ -157,5 +157,15 @@ namespace EngineMaxing
         return std::clamp(
             value, -1.0f, 1.0f
         );
+
     }
+
+    bool InputManager::IsFirePressed() const
+    {
+        return IsKeyDown(SDL_SCANCODE_SPACE) ||
+            IsGamepadButtonDown(
+                SDL_GAMEPAD_BUTTON_SOUTH
+            );
+    }
+
 }

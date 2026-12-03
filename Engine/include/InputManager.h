@@ -30,6 +30,8 @@ namespace EngineMaxing
         float GetHorizontal() const;
         float GetVertical() const;
 
+        bool IsFirePressed() const;
+
     private:
 
         const bool* m_Keyboard = nullptr;

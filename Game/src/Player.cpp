@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Renderer.h"
+#include "Missile.h"
 
 #include <algorithm>
 #include <cmath>
@@ -41,6 +42,20 @@ Player::Player(
 
 void Player::Update(float deltaTime)
 {
+
+    m_FireTimer = std::max(
+        0.0f,
+        m_FireTimer - deltaTime
+    );
+
+    if (m_Input.IsFirePressed() &&
+        m_FireTimer <= 0.0f)
+    {
+        Shoot();
+
+        m_FireTimer = m_FireCooldown;
+    }
+
     float moveX = m_Input.GetHorizontal();
     float moveY = m_Input.GetVertical();
 
@@ -139,4 +154,40 @@ void Player::OnCollisionExit(
 {
     std::cout << "[Player] Collision ended!"
         << std::endl;
+}
+
+void Player::ConfigureShooting(
+    EngineMaxing::Level& level,
+    EngineMaxing::PhysicsWorld& physics,
+    std::shared_ptr<EngineMaxing::Texture2D> missileTexture
+)
+{
+    m_Level = &level;
+
+    m_Physics = &physics;
+
+    m_MissileTexture = missileTexture;
+}
+
+void Player::Shoot()
+{
+    if (!m_Level ||
+        !m_Physics ||
+        !m_MissileTexture)
+    {
+        return;
+    }
+
+    m_Level->AddActor(
+        std::make_unique<Missile>(
+            m_MissileTexture,
+            *m_Physics,
+            m_X,
+            m_Y + m_Height / 2.0f + 16.0f,
+            m_ScreenHeight,
+            16,
+            16,
+            2
+        )
+    );
 }

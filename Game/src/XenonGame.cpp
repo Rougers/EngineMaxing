@@ -1,0 +1,172 @@
+#include "XenonGame.h"
+#include "Player.h"
+#include "TestObstacle.h"
+#include "Renderer.h"
+
+#include <iostream>
+#include <utility>
+
+// Constructor
+
+XenonGame::XenonGame()
+    : EngineMaxing::Application(
+        "EngineMaxing - Xenon 2000",
+        1280,
+        720
+    )
+{
+}
+
+// Initialize game
+
+bool XenonGame::OnCreate()
+{
+    auto& resources = GetResources();
+
+    auto& input = GetInput();
+
+    const int width = GetWidth();
+    const int height = GetHeight();
+
+    // Load textures
+
+    auto ship = resources.LoadTexture(
+        ASSETS_PATH "/Textures/ship.png"
+    );
+
+    auto backgroundTexture = resources.LoadTexture(
+        ASSETS_PATH "/Textures/background.png"
+    );
+
+    auto foregroundTexture = resources.LoadTexture(
+        ASSETS_PATH "/Textures/foreground.png"
+    );
+
+    auto missileTexture = resources.LoadTexture(
+        ASSETS_PATH "/Textures/missile.bmp"
+    );
+
+    if (!ship ||
+        !backgroundTexture ||
+        !foregroundTexture ||
+        !missileTexture)
+    {
+        std::cerr
+            << "Failed to load game textures!"
+            << std::endl;
+
+        return false;
+    }
+
+    // Initialize physics
+
+    m_Physics =
+        std::make_unique<EngineMaxing::PhysicsWorld>();
+
+    if (!b2World_IsValid(
+        m_Physics->GetWorldID()
+    ))
+    {
+        std::cerr
+            << "Failed to initialize physics!"
+            << std::endl;
+
+        return false;
+    }
+
+    // Create parallax background
+
+    m_Background =
+        std::make_unique<EngineMaxing::ParallaxBackground>(
+            width,
+            height
+        );
+
+    m_Background->AddLayer(
+        backgroundTexture,
+        30.0f
+    );
+
+    m_Background->AddLayer(
+        foregroundTexture,
+        100.0f
+    );
+
+    // Create level
+
+    m_Level =
+        std::make_unique<EngineMaxing::Level>();
+
+    // Create player
+
+    auto player = std::make_unique<Player>(
+        ship,
+        input,
+        *m_Physics,
+        width,
+        height
+    );
+
+    // Configure player shooting
+
+    player->ConfigureShooting(
+        *m_Level,
+        *m_Physics,
+        missileTexture
+    );
+
+    m_Level->AddActor(std::move(player));
+
+    // Create test obstacle
+
+    m_Level->AddActor(
+        std::make_unique<TestObstacle>(
+            *m_Physics,
+            640.0f,
+            360.0f
+        )
+    );
+
+    std::cout
+        << "XenonGame initialized!"
+        << std::endl;
+
+    return true;
+}
+
+// Update game
+
+void XenonGame::OnUpdate(float deltaTime)
+{
+    m_Background->Update(deltaTime);
+
+    m_Level->Update(deltaTime);
+
+    m_Physics->Update(deltaTime);
+}
+
+// Render game
+
+void XenonGame::OnRender(
+    EngineMaxing::Renderer& renderer
+)
+{
+    m_Background->Render(renderer);
+
+    m_Level->Render(renderer);
+}
+
+// Destroy game
+
+void XenonGame::OnDestroy()
+{
+    m_Level.reset();
+
+    m_Background.reset();
+
+    m_Physics.reset();
+
+    std::cout
+        << "XenonGame destroyed!"
+        << std::endl;
+}

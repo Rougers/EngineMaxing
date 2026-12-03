@@ -1,10 +1,13 @@
-
 cmake_minimum_required(VERSION 3.20)
 
 project(EngineMaxing LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# ========================================
+# Dependencies
+# ========================================
 
 find_package(SDL3 CONFIG REQUIRED)
 find_package(glad CONFIG REQUIRED)
@@ -18,8 +21,13 @@ if(NOT STB_INCLUDE_DIRS)
     message(FATAL_ERROR "stb_image.h not found")
 endif()
 
-add_executable(EngineMaxing
-    Engine/src/main.cpp
+# ========================================
+# Engine - Static Library
+# ========================================
+
+add_library(EngineMaxing STATIC
+
+    Engine/src/Application.cpp
     Engine/src/Window.cpp
     Engine/src/Shader.cpp
     Engine/src/Renderer2D.cpp
@@ -34,24 +42,66 @@ add_executable(EngineMaxing
     Engine/src/PhysicsWorld.cpp
     Engine/src/PhysicsBody.cpp
     Engine/src/Collider.cpp
-    Game/src/Player.cpp
-    Game/src/TestObstacle.cpp
-   "Game/src/TestObstacle.cpp" "Engine/include/Renderer.h")
 
-target_include_directories(EngineMaxing PRIVATE
-    Engine/include
-    Game/include
-    ${STB_INCLUDE_DIRS}
 )
 
-target_link_libraries(EngineMaxing PRIVATE
-    SDL3::SDL3
-    glad::glad
-    OpenGL::GL
-    glm::glm
-    box2d::box2d
+target_include_directories(EngineMaxing
+
+    PUBLIC
+        Engine/include
+
+    PRIVATE
+        ${STB_INCLUDE_DIRS}
+
+)
+
+target_link_libraries(EngineMaxing
+
+    PUBLIC
+        SDL3::SDL3
+        glm::glm
+        box2d::box2d
+
+    PRIVATE
+        glad::glad
+        OpenGL::GL
+
 )
 
 target_compile_definitions(EngineMaxing PRIVATE
+
     ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/Assets"
+
+)
+
+# ========================================
+# Game - Executable
+# ========================================
+
+add_executable(Xenon2000
+
+    Game/src/main.cpp
+    Game/src/XenonGame.cpp
+    Game/src/Player.cpp
+    Game/src/TestObstacle.cpp
+    Game/src/Missile.cpp
+
+)
+
+target_include_directories(Xenon2000 PRIVATE
+
+    Game/include
+
+)
+
+target_link_libraries(Xenon2000 PRIVATE
+
+    EngineMaxing
+
+)
+
+target_compile_definitions(Xenon2000 PRIVATE
+
+    ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/Assets"
+
 )

@@ -1,71 +1,15 @@
-
 #include "Renderer2D.h"
 
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
+#include <iostream>
 
 namespace EngineMaxing
 {
-    // Vertex Shader
-    static const char* vertexSource = R"(
-#version 330 core
-
-layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec2 aTexCoord;
-
-uniform mat4 u_Model;
-uniform mat4 u_Projection;
-
-uniform vec4 u_UVRect;
-
-out vec2 v_TexCoord;
-
-void main()
-{
-    v_TexCoord = mix(
-        u_UVRect.xy,
-        u_UVRect.zw,
-        aTexCoord
-    );
-
-    gl_Position = u_Projection *
-                  u_Model *
-                  vec4(aPos, 1.0);
-}
-)";
-
-    // Fragment Shader
-    static const char* fragmentSource = R"(
-#version 330 core
-
-in vec2 v_TexCoord;
-
-out vec4 FragColor;
-
-uniform vec4 u_Color;
-uniform sampler2D u_Texture;
-uniform float u_UseTexture;
-
-void main()
-{
-    if (u_UseTexture > 0.5)
-    {
-        FragColor = texture(
-            u_Texture,
-            v_TexCoord
-        ) * u_Color;
-    }
-    else
-    {
-        FragColor = u_Color;
-    }
-}
-)";
-
-    Renderer2D::Renderer2D()
-        : m_VAO(0),
-        m_VBO(0),
-        m_EBO(0)
+    Renderer2D::Renderer2D(
+        ResourceManager& resources
+    )
+        : m_Resources(resources)
     {
     }
 
@@ -74,7 +18,10 @@ void main()
         Shutdown();
     }
 
-    bool Renderer2D::Initialize(int width, int height)
+    bool Renderer2D::Initialize(
+        int width,
+        int height
+    )
     {
         Shutdown();
 
@@ -87,24 +34,40 @@ void main()
             1.0f
         );
 
-        if (!m_Shader.Initialize(
-            vertexSource, fragmentSource))
+        // Load shader through ResourceManager
+
+        m_Shader = m_Resources.LoadShader(
+            "sprite",
+            ASSETS_PATH "/Shaders/sprite.vert",
+            ASSETS_PATH "/Shaders/sprite.frag"
+        );
+
+        if (!m_Shader)
         {
+            std::cerr
+                << "Renderer shader initialization failed!"
+                << std::endl;
+
             return false;
         }
 
-        float vertices[] = {
-            // Position           // UV
-             0.5f,  0.5f, 0.0f,   1.0f, 1.0f,
-             0.5f, -0.5f, 0.0f,   1.0f, 0.0f,
-            -0.5f, -0.5f, 0.0f,   0.0f, 0.0f,
-            -0.5f,  0.5f, 0.0f,   0.0f, 1.0f
+        // Quad vertices
+
+        float vertices[] =
+        {
+             0.5f,  0.5f, 0.0f, 1.0f, 1.0f,
+             0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
+            -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
+            -0.5f,  0.5f, 0.0f, 0.0f, 1.0f
         };
 
-        unsigned int indices[] = {
+        unsigned int indices[] =
+        {
             0, 3, 1,
             1, 3, 2
         };
+
+        // Create OpenGL buffers
 
         glGenVertexArrays(1, &m_VAO);
         glGenBuffers(1, &m_VBO);
@@ -121,7 +84,10 @@ void main()
             GL_STATIC_DRAW
         );
 
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_EBO);
+        glBindBuffer(
+            GL_ELEMENT_ARRAY_BUFFER,
+            m_EBO
+        );
 
         glBufferData(
             GL_ELEMENT_ARRAY_BUFFER,
@@ -130,7 +96,8 @@ void main()
             GL_STATIC_DRAW
         );
 
-        // Position Attribute
+        // Position attribute
+
         glVertexAttribPointer(
             0,
             3,
@@ -142,7 +109,8 @@ void main()
 
         glEnableVertexAttribArray(0);
 
-        // Texture Coordinates Attribute
+        // Texture coordinate attribute
+
         glVertexAttribPointer(
             1,
             2,
@@ -155,9 +123,11 @@ void main()
         glEnableVertexAttribArray(1);
 
         glBindVertexArray(0);
+
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-        // Alpha Blending
+        // Enable transparency
+
         glEnable(GL_BLEND);
 
         glBlendFunc(
@@ -165,15 +135,28 @@ void main()
             GL_ONE_MINUS_SRC_ALPHA
         );
 
+        std::cout
+            << "Renderer2D initialized"
+            << std::endl;
+
         return true;
     }
 
+    // Clear screen
+
     void Renderer2D::Clear(
-        float r, float g, float b, float a)
+        float r,
+        float g,
+        float b,
+        float a
+    )
     {
         glClearColor(r, g, b, a);
+
         glClear(GL_COLOR_BUFFER_BIT);
     }
+
+    // Draw rectangle
 
     void Renderer2D::DrawRectangle(
         float x,
@@ -184,27 +167,39 @@ void main()
         float r,
         float g,
         float b,
-        float a)
+        float a
+    )
     {
-        m_Shader.Bind();
+        if (!m_Shader)
+            return;
 
-        m_Shader.SetFloat(
-            "u_UseTexture", 0.0f
+        m_Shader->Bind();
+
+        m_Shader->SetFloat(
+            "u_UseTexture",
+            0.0f
         );
 
-        m_Shader.SetVec4(
-            "u_Color", r, g, b, a
+        m_Shader->SetVec4(
+            "u_Color",
+            r, g, b, a
         );
 
-        m_Shader.SetVec4(
+        m_Shader->SetVec4(
             "u_UVRect",
-            0.0f, 0.0f, 1.0f, 1.0f
+            0, 0, 1, 1
         );
 
         DrawQuad(
-            x, y, width, height, rotation
+            x,
+            y,
+            width,
+            height,
+            rotation
         );
     }
+
+    // Draw texture
 
     void Renderer2D::DrawTexture(
         const Texture2D& texture,
@@ -212,37 +207,44 @@ void main()
         float y,
         float width,
         float height,
-        float rotation)
+        float rotation
+    )
     {
-        if (!texture.IsValid())
+        if (!m_Shader || !texture.IsValid())
             return;
 
-        m_Shader.Bind();
+        m_Shader->Bind();
 
         texture.Bind();
 
-        m_Shader.SetFloat(
-            "u_UseTexture", 1.0f
+        m_Shader->SetFloat(
+            "u_UseTexture",
+            1.0f
         );
 
-        m_Shader.SetVec4(
+        m_Shader->SetVec4(
             "u_Color",
             1.0f, 1.0f, 1.0f, 1.0f
         );
 
-        m_Shader.SetVec4(
+        m_Shader->SetVec4(
             "u_UVRect",
-            0.0f, 0.0f, 1.0f, 1.0f
+            0, 0, 1, 1
         );
 
         DrawQuad(
-            x, y, width, height, rotation
+            x,
+            y,
+            width,
+            height,
+            rotation
         );
 
         texture.Unbind();
     }
 
-    // Draw individual sprite
+    // Draw sprite sheet frame
+
     void Renderer2D::DrawSprite(
         const Texture2D& texture,
         float x,
@@ -252,13 +254,16 @@ void main()
         float rotation,
         int frameIndex,
         int frameWidth,
-        int frameHeight)
+        int frameHeight
+    )
     {
-        if (!texture.IsValid())
+        if (!m_Shader ||
+            !texture.IsValid() ||
+            frameWidth <= 0 ||
+            frameHeight <= 0)
+        {
             return;
-
-        if (frameWidth <= 0 || frameHeight <= 0)
-            return;
+        }
 
         int columns =
             texture.GetWidth() / frameWidth;
@@ -266,13 +271,10 @@ void main()
         int rows =
             texture.GetHeight() / frameHeight;
 
-        if (columns <= 0 || rows <= 0)
-            return;
-
-        int totalFrames = columns * rows;
-
-        if (frameIndex < 0 ||
-            frameIndex >= totalFrames)
+        if (columns <= 0 ||
+            rows <= 0 ||
+            frameIndex < 0 ||
+            frameIndex >= columns * rows)
         {
             return;
         }
@@ -286,50 +288,62 @@ void main()
         float textureHeight =
             static_cast<float>(texture.GetHeight());
 
-        // Calculate UV coordinates
         float uMin =
             (column * frameWidth) / textureWidth;
 
         float uMax =
             ((column + 1) * frameWidth) / textureWidth;
 
-        float vMin = 1.0f -
+        float vMin =
+            1.0f -
             ((row + 1) * frameHeight) / textureHeight;
 
-        float vMax = 1.0f -
+        float vMax =
+            1.0f -
             (row * frameHeight) / textureHeight;
 
-        m_Shader.Bind();
+        m_Shader->Bind();
 
         texture.Bind();
 
-        m_Shader.SetFloat(
-            "u_UseTexture", 1.0f
+        m_Shader->SetFloat(
+            "u_UseTexture",
+            1.0f
         );
 
-        m_Shader.SetVec4(
+        m_Shader->SetVec4(
             "u_Color",
-            1.0f, 1.0f, 1.0f, 1.0f
+            1, 1, 1, 1
         );
 
-        m_Shader.SetVec4(
+        m_Shader->SetVec4(
             "u_UVRect",
-            uMin, vMin, uMax, vMax
+            uMin,
+            vMin,
+            uMax,
+            vMax
         );
 
         DrawQuad(
-            x, y, width, height, rotation
+            x,
+            y,
+            width,
+            height,
+            rotation
         );
 
         texture.Unbind();
     }
+
+    // Draw quad
 
     void Renderer2D::DrawQuad(
         float x,
         float y,
         float width,
         float height,
-        float rotation)
+        float rotation
+    )
     {
         glm::mat4 model(1.0f);
 
@@ -349,12 +363,14 @@ void main()
             glm::vec3(width, height, 1.0f)
         );
 
-        m_Shader.SetMat4(
-            "u_Model", model
+        m_Shader->SetMat4(
+            "u_Model",
+            model
         );
 
-        m_Shader.SetMat4(
-            "u_Projection", m_Projection
+        m_Shader->SetMat4(
+            "u_Projection",
+            m_Projection
         );
 
         glBindVertexArray(m_VAO);
@@ -368,6 +384,8 @@ void main()
 
         glBindVertexArray(0);
     }
+
+    // Release resources
 
     void Renderer2D::Shutdown()
     {
@@ -389,6 +407,6 @@ void main()
             m_EBO = 0;
         }
 
-        m_Shader.Shutdown();
+        m_Shader.reset();
     }
 }

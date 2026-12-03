@@ -3,8 +3,10 @@
 #include "Renderer.h"
 #include "Shader.h"
 #include "Texture2D.h"
+#include "ResourceManager.h"
 
 #include <glm/glm.hpp>
+#include <memory>
 
 namespace EngineMaxing
 {
@@ -12,11 +14,15 @@ namespace EngineMaxing
     {
     public:
 
-        Renderer2D();
+        explicit Renderer2D(ResourceManager& resources);
+
         ~Renderer2D() override;
 
         Renderer2D(const Renderer2D&) = delete;
-        Renderer2D& operator=(const Renderer2D&) = delete;
+
+        Renderer2D& operator=(
+            const Renderer2D&
+            ) = delete;
 
         bool Initialize(
             int width,
@@ -75,11 +81,13 @@ namespace EngineMaxing
             float rotation
         );
 
-        unsigned int m_VAO;
-        unsigned int m_VBO;
-        unsigned int m_EBO;
+        unsigned int m_VAO = 0;
+        unsigned int m_VBO = 0;
+        unsigned int m_EBO = 0;
 
-        Shader m_Shader;
+        ResourceManager& m_Resources;
+
+        std::shared_ptr<Shader> m_Shader;
 
         glm::mat4 m_Projection{ 1.0f };
     };
