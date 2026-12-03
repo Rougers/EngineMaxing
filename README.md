@@ -35,6 +35,38 @@ The setup script initializes the Git submodules and prepares vcpkg.
 7. Select Xenon2000.exe as the startup target.
 8. Press Ctrl + F5 to run the game.
 
+
+## Command Line Build and Run
+
+Open the x64 Native Tools Command Prompt for Visual Studio and navigate to the project root.
+
+Initialize the project dependencies:
+
+```cmd
+setup.bat
+```
+
+Configure the project:
+
+```cmd
+cmake --preset windows-debug
+```
+
+Build the project:
+
+```cmd
+cmake --build build
+```
+
+Run the game:
+
+```cmd
+build\Xenon2000.exe
+```
+
+The project can be built and executed without opening the Visual Studio IDE.
+
+
 ## Manual Setup
 
 Alternatively, the setup can be performed manually by running the following commands from the project root:
@@ -43,6 +75,8 @@ Alternatively, the setup can be performed manually by running the following comm
 git submodule update --init --recursive
 vcpkg\bootstrap-vcpkg.bat -disableMetrics
 ```
+
+
 
 ## Game Controls
 
