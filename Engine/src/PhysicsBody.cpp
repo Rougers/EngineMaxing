@@ -1,4 +1,3 @@
-
 #include "PhysicsBody.h"
 #include "PhysicsWorld.h"
 
@@ -8,22 +7,14 @@ namespace EngineMaxing
         PhysicsWorld& world,
         float x,
         float y,
-        b2BodyType type
-    )
+        b2BodyType type)
     {
         b2BodyDef bodyDef = b2DefaultBodyDef();
 
         bodyDef.type = type;
+        bodyDef.position = { x / PixelsPerMeter, y / PixelsPerMeter };
 
-        bodyDef.position = {
-            x / PixelsPerMeter,
-            y / PixelsPerMeter
-        };
-
-        m_BodyID = b2CreateBody(
-            world.GetWorldID(),
-            &bodyDef
-        );
+        m_BodyID = b2CreateBody(world.GetWorldID(), &bodyDef);
     }
 
     PhysicsBody::~PhysicsBody()
@@ -31,8 +22,6 @@ namespace EngineMaxing
         if (b2Body_IsValid(m_BodyID))
         {
             b2DestroyBody(m_BodyID);
-
-            m_BodyID = b2_nullBodyId;
         }
     }
 
@@ -41,14 +30,9 @@ namespace EngineMaxing
         if (!b2Body_IsValid(m_BodyID))
             return;
 
-        b2Body_SetTransform(
-            m_BodyID,
-            {
-                x / PixelsPerMeter,
-                y / PixelsPerMeter
-            },
-            b2MakeRot(0.0f)
-        );
+        b2Vec2 position = { x / PixelsPerMeter, y / PixelsPerMeter };
+
+        b2Body_SetTransform(m_BodyID, position, b2MakeRot(0.0f));
     }
 
     void PhysicsBody::SetVelocity(float x, float y)
@@ -56,13 +40,9 @@ namespace EngineMaxing
         if (!b2Body_IsValid(m_BodyID))
             return;
 
-        b2Body_SetLinearVelocity(
-            m_BodyID,
-            {
-                x / PixelsPerMeter,
-                y / PixelsPerMeter
-            }
-        );
+        b2Vec2 velocity = { x / PixelsPerMeter, y / PixelsPerMeter };
+
+        b2Body_SetLinearVelocity(m_BodyID, velocity);
     }
 
     float PhysicsBody::GetX() const
@@ -70,8 +50,7 @@ namespace EngineMaxing
         if (!b2Body_IsValid(m_BodyID))
             return 0.0f;
 
-        return b2Body_GetPosition(m_BodyID).x
-            * PixelsPerMeter;
+        return b2Body_GetPosition(m_BodyID).x * PixelsPerMeter;
     }
 
     float PhysicsBody::GetY() const
@@ -79,8 +58,7 @@ namespace EngineMaxing
         if (!b2Body_IsValid(m_BodyID))
             return 0.0f;
 
-        return b2Body_GetPosition(m_BodyID).y
-            * PixelsPerMeter;
+        return b2Body_GetPosition(m_BodyID).y * PixelsPerMeter;
     }
 
     void PhysicsBody::SetOwner(Actor* owner)

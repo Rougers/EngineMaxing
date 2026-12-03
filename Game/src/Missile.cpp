@@ -4,25 +4,17 @@
 
 #include <vector>
 
-
 Missile::Missile(
     std::shared_ptr<EngineMaxing::Texture2D> texture,
     EngineMaxing::PhysicsWorld& physics,
-    float x,
-    float y,
+    float x, float y,
     int screenHeight,
     int frameWidth,
     int frameHeight,
-    int frameCount
-)
+    int frameCount)
     : m_Texture(texture),
     m_Body(physics, x, y),
-    m_Collider(
-        m_Body,
-        12.0f,
-        24.0f,
-        true
-    ),
+    m_Collider(m_Body, 12.0f, 24.0f, true),
     m_ScreenHeight(screenHeight),
     m_FrameWidth(frameWidth),
     m_FrameHeight(frameHeight)
@@ -35,7 +27,6 @@ Missile::Missile(
 
     m_Body.SetOwner(this);
 
-
     std::vector<int> frames;
 
     for (int i = 0; i < frameCount; i++)
@@ -43,29 +34,16 @@ Missile::Missile(
         frames.push_back(i);
     }
 
-    m_Animation.Play(
-        frames,
-        0.08f,
-        true
-    );
+    m_Animation.Play(frames, 0.08f, true);
 }
-
 
 void Missile::Update(float deltaTime)
 {
-
-
     m_Y += m_Speed * deltaTime;
-
-
 
     m_Body.SetPosition(m_X, m_Y);
 
-
-
     m_Animation.Update(deltaTime);
-
-
 
     if (m_Y - m_Height / 2.0f > m_ScreenHeight)
     {
@@ -73,41 +51,31 @@ void Missile::Update(float deltaTime)
     }
 }
 
-
-void Missile::Render(
-    EngineMaxing::Renderer& renderer
-)
+void Missile::Render(EngineMaxing::Renderer& renderer)
 {
     if (!m_Texture || !m_Texture->IsValid())
         return;
 
     renderer.DrawSprite(
         *m_Texture,
-        m_X,
-        m_Y,
-        m_Width,
-        m_Height,
+        m_X, m_Y,
+        m_Width, m_Height,
         m_Rotation,
         m_Animation.GetCurrentFrame(),
-        m_FrameWidth,
-        m_FrameHeight
+        m_FrameWidth, m_FrameHeight
     );
-
 }
 
-void Missile::OnCollisionEnter(
-    EngineMaxing::Actor& other
-)
+void Missile::OnCollisionEnter(EngineMaxing::Actor& other)
 {
     if (IsDestroyed() || other.IsDestroyed())
         return;
 
     Enemy* enemy = dynamic_cast<Enemy*>(&other);
 
-    if (enemy != nullptr)
+    if (enemy)
     {
         enemy->Explode();
-
         Destroy();
     }
 }

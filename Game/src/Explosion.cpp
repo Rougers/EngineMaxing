@@ -5,9 +5,7 @@
 
 Explosion::Explosion(
     std::shared_ptr<EngineMaxing::Texture2D> texture,
-    float x,
-    float y
-)
+    float x, float y)
     : m_Texture(texture)
 {
     m_X = x;
@@ -23,11 +21,7 @@ Explosion::Explosion(
         frames.push_back(i);
     }
 
-    m_Animation.Play(
-        frames,
-        0.08f,
-        false
-    );
+    m_Animation.Play(frames, 0.08f, false);
 }
 
 void Explosion::Update(float deltaTime)
@@ -40,22 +34,17 @@ void Explosion::Update(float deltaTime)
     }
 }
 
-void Explosion::Render(
-    EngineMaxing::Renderer& renderer
-)
+void Explosion::Render(EngineMaxing::Renderer& renderer)
 {
     if (!m_Texture || !m_Texture->IsValid())
         return;
 
     renderer.DrawSprite(
         *m_Texture,
-        m_X,
-        m_Y,
-        m_Width,
-        m_Height,
+        m_X, m_Y,
+        m_Width, m_Height,
         m_Rotation,
         m_Animation.GetCurrentFrame(),
-        64,
-        64
+        64, 64
     );
 }

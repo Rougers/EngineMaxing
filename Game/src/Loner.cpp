@@ -8,18 +8,11 @@
 Loner::Loner(
     std::shared_ptr<EngineMaxing::Texture2D> texture,
     EngineMaxing::PhysicsWorld& physics,
-    float x,
-    float y,
-    int screenWidth
-)
+    float x, float y,
+    int screenWidth)
     : m_Texture(texture),
     m_Body(physics, x, y),
-    m_Collider(
-        m_Body,
-        48.0f,
-        48.0f,
-        true
-    ),
+    m_Collider(m_Body, 48.0f, 48.0f, true),
     m_ScreenWidth(screenWidth)
 {
     m_X = x;
@@ -37,24 +30,15 @@ Loner::Loner(
         frames.push_back(i);
     }
 
-    m_Animation.Play(
-        frames,
-        0.08f,
-        true
-    );
+    m_Animation.Play(frames, 0.08f, true);
 }
 
 void Loner::Update(float deltaTime)
 {
-    // Horizontal movement
-
     m_X += m_Speed * deltaTime;
 
     m_Body.SetPosition(m_X, m_Y);
-
     m_Animation.Update(deltaTime);
-
-    // Destroy outside the screen
 
     if (m_X - m_Width / 2.0f > m_ScreenWidth)
     {
@@ -62,74 +46,54 @@ void Loner::Update(float deltaTime)
         return;
     }
 
-    // Shooting timer
+    if (m_X < 0.0f || m_X > m_ScreenWidth)
+        return;
 
-    if (m_X >= 0.0f && m_X <= m_ScreenWidth)
+    m_FireTimer += deltaTime;
+
+    if (m_FireTimer >= m_FireInterval)
     {
-        m_FireTimer += deltaTime;
-
-        if (m_FireTimer >= m_FireInterval)
-        {
-            Shoot();
-
-            m_FireTimer -= m_FireInterval;
-        }
+        Shoot();
+        m_FireTimer -= m_FireInterval;
     }
 }
 
-void Loner::Render(
-    EngineMaxing::Renderer& renderer
-)
+void Loner::Render(EngineMaxing::Renderer& renderer)
 {
     if (!m_Texture || !m_Texture->IsValid())
         return;
 
     renderer.DrawSprite(
         *m_Texture,
-        m_X,
-        m_Y,
-        m_Width,
-        m_Height,
+        m_X, m_Y,
+        m_Width, m_Height,
         m_Rotation,
         m_Animation.GetCurrentFrame(),
-        64,
-        64
+        64, 64
     );
-
 }
 
 void Loner::ConfigureShooting(
     EngineMaxing::PhysicsWorld& physics,
     Player& player,
     std::shared_ptr<EngineMaxing::Texture2D> projectileTexture,
-    int screenHeight
-)
+    int screenHeight)
 {
     m_Physics = &physics;
-
     m_Player = &player;
-
     m_PlayerLifetime = player.GetLifetimeToken();
-
     m_ProjectileTexture = projectileTexture;
-
     m_ScreenHeight = screenHeight;
 }
 
 void Loner::Shoot()
 {
-    if (!m_Level ||
-        !m_Physics ||
-        !m_Player ||
-        !m_ProjectileTexture)
-    {
+    if (!m_Level || !m_Physics || !m_Player || !m_ProjectileTexture)
         return;
-    }
 
     if (m_PlayerLifetime.expired())
     {
         m_Player = nullptr;
-
         return;
     }
 
@@ -140,8 +104,7 @@ void Loner::Shoot()
         std::make_unique<EnemyProjectile>(
             m_ProjectileTexture,
             *m_Physics,
-            m_X,
-            m_Y,
+            m_X, m_Y,
             m_Player->GetX(),
             m_Player->GetY(),
             m_ScreenWidth,

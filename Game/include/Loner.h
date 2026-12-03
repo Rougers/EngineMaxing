@@ -14,12 +14,10 @@ class Player;
 class Loner : public Enemy
 {
 public:
-
     Loner(
         std::shared_ptr<EngineMaxing::Texture2D> texture,
         EngineMaxing::PhysicsWorld& physics,
-        float x,
-        float y,
+        float x, float y,
         int screenWidth
     );
 
@@ -31,19 +29,15 @@ public:
     );
 
     void Update(float deltaTime) override;
-
-    void Render(
-        EngineMaxing::Renderer& renderer
-    ) override;
+    void Render(EngineMaxing::Renderer& renderer) override;
 
 private:
+    void Shoot();
 
     std::shared_ptr<EngineMaxing::Texture2D> m_Texture;
 
     EngineMaxing::Animation m_Animation;
-
     EngineMaxing::PhysicsBody m_Body;
-
     EngineMaxing::Collider m_Collider;
 
     float m_Speed = 150.0f;
@@ -52,17 +46,12 @@ private:
     int m_ScreenHeight = 0;
 
     EngineMaxing::PhysicsWorld* m_Physics = nullptr;
-
     Player* m_Player = nullptr;
 
     std::weak_ptr<bool> m_PlayerLifetime;
 
-    std::shared_ptr<EngineMaxing::Texture2D>
-        m_ProjectileTexture;
+    std::shared_ptr<EngineMaxing::Texture2D> m_ProjectileTexture;
 
     float m_FireTimer = 0.0f;
-
     float m_FireInterval = 2.0f;
-
-    void Shoot();
 };

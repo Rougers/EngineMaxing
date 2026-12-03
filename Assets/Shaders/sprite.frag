@@ -12,9 +12,7 @@ void main()
 {
     if (u_UseTexture > 0.5)
     {
-        FragColor =
-            texture(u_Texture, v_TexCoord) *
-            u_Color;
+        FragColor = texture(u_Texture, v_TexCoord) * u_Color;
     }
     else
     {

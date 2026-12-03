@@ -12,24 +12,17 @@ namespace EngineMaxing
     class ParallaxBackground
     {
     public:
-
         ParallaxBackground(float width, float height);
 
-        void AddLayer(
-            std::shared_ptr<Texture2D> texture,
-            float speed
-        );
+        void AddLayer(std::shared_ptr<Texture2D> texture, float speed);
 
         void Update(float deltaTime);
-
         void Render(Renderer& renderer);
 
     private:
-
         struct Layer
         {
             std::shared_ptr<Texture2D> texture;
-
             float speed = 0.0f;
             float offset = 0.0f;
         };

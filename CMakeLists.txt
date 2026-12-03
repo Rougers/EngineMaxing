@@ -83,7 +83,6 @@ add_executable(Xenon2000
     Game/src/main.cpp
     Game/src/XenonGame.cpp
     Game/src/Player.cpp
-    Game/src/TestObstacle.cpp
     Game/src/Missile.cpp
     Game/src/Loner.cpp
     Game/src/Explosion.cpp

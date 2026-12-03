@@ -11,14 +11,7 @@ out vec2 v_TexCoord;
 
 void main()
 {
-    v_TexCoord = mix(
-        u_UVRect.xy,
-        u_UVRect.zw,
-        aTexCoord
-    );
+    v_TexCoord = mix(u_UVRect.xy, u_UVRect.zw, aTexCoord);
 
-    gl_Position =
-        u_Projection *
-        u_Model *
-        vec4(aPos, 1.0);
+    gl_Position = u_Projection * u_Model * vec4(aPos, 1.0);
 }

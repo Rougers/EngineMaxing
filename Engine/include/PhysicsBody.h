@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <box2d/box2d.h>
@@ -6,15 +5,11 @@
 namespace EngineMaxing
 {
     class PhysicsWorld;
-
     class Actor;
 
     class PhysicsBody
     {
     public:
-
-        void SetOwner(Actor* owner);
-
         PhysicsBody(
             PhysicsWorld& world,
             float x,
@@ -25,16 +20,13 @@ namespace EngineMaxing
         ~PhysicsBody();
 
         PhysicsBody(const PhysicsBody&) = delete;
-
-        PhysicsBody& operator=(
-            const PhysicsBody&) = delete;
+        PhysicsBody& operator=(const PhysicsBody&) = delete;
 
         void SetPosition(float x, float y);
-
         void SetVelocity(float x, float y);
+        void SetOwner(Actor* owner);
 
         float GetX() const;
-
         float GetY() const;
 
         b2BodyId GetBodyID() const;
@@ -42,7 +34,6 @@ namespace EngineMaxing
         static constexpr float PixelsPerMeter = 100.0f;
 
     private:
-
         b2BodyId m_BodyID = b2_nullBodyId;
     };
 }

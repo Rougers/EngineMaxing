@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <vector>
@@ -8,30 +7,18 @@ namespace EngineMaxing
     class Animation
     {
     public:
-
         Animation() = default;
 
-        void Play(
-            const std::vector<int>& frames,
-            float frameDuration,
-            bool loop
-        );
-
-        void PlayTo(
-            int targetFrame,
-            float frameDuration
-        );
+        void Play(const std::vector<int>& frames, float frameDuration, bool loop);
+        void PlayTo(int targetFrame, float frameDuration);
 
         void Update(float deltaTime);
-
         void SetFrame(int frame);
 
         int GetCurrentFrame() const;
-
         bool IsFinished() const;
 
     private:
-
         std::vector<int> m_Frames;
 
         int m_CurrentFrame = 0;

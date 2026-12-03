@@ -9,7 +9,6 @@
 class Enemy : public EngineMaxing::Actor
 {
 public:
-
     void ConfigureExplosion(
         EngineMaxing::Level& level,
         std::shared_ptr<EngineMaxing::Texture2D> explosionTexture
@@ -18,11 +17,8 @@ public:
     void Explode();
 
 protected:
-
     EngineMaxing::Level* m_Level = nullptr;
 
 private:
-
-    std::shared_ptr<EngineMaxing::Texture2D>
-        m_ExplosionTexture;
+    std::shared_ptr<EngineMaxing::Texture2D> m_ExplosionTexture;
 };

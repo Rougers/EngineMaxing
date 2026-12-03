@@ -1,30 +1,22 @@
 #include "EnemyProjectile.h"
 #include "Renderer.h"
 #include "Player.h"
-#include <cmath>
 
-#include <iostream>
 #include <cmath>
+#include <numbers>
+#include <iostream>
 #include <vector>
 
 EnemyProjectile::EnemyProjectile(
     std::shared_ptr<EngineMaxing::Texture2D> texture,
     EngineMaxing::PhysicsWorld& physics,
-    float x,
-    float y,
-    float targetX,
-    float targetY,
+    float x, float y,
+    float targetX, float targetY,
     int screenWidth,
-    int screenHeight
-)
+    int screenHeight)
     : m_Texture(texture),
     m_Body(physics, x, y),
-    m_Collider(
-        m_Body,
-        12.0f,
-        12.0f,
-        true
-    ),
+    m_Collider(m_Body, 12.0f, 12.0f, true),
     m_ScreenWidth(screenWidth),
     m_ScreenHeight(screenHeight)
 {
@@ -35,7 +27,6 @@ EnemyProjectile::EnemyProjectile(
     m_Height = 16.0f;
 
     m_Body.SetOwner(this);
-
 
     float directionX = targetX - x;
     float directionY = targetY - y;
@@ -51,12 +42,8 @@ EnemyProjectile::EnemyProjectile(
         m_DirectionY = directionY / length;
     }
 
-
-    m_Rotation = std::atan2(
-        m_DirectionY,
-        m_DirectionX
-    ) * (180.0f / 3.14159265358979323846f);
-
+    m_Rotation = std::atan2(m_DirectionY, m_DirectionX)
+        * (180.0f / std::numbers::pi_v<float>);
 
     std::vector<int> frames;
 
@@ -65,25 +52,16 @@ EnemyProjectile::EnemyProjectile(
         frames.push_back(i);
     }
 
-    m_Animation.Play(
-        frames,
-        0.08f,
-        true
-    );
+    m_Animation.Play(frames, 0.08f, true);
 }
 
 void EnemyProjectile::Update(float deltaTime)
 {
-
     m_X += m_DirectionX * m_Speed * deltaTime;
     m_Y += m_DirectionY * m_Speed * deltaTime;
 
-
     m_Body.SetPosition(m_X, m_Y);
-
-
     m_Animation.Update(deltaTime);
-
 
     if (m_X < -m_Width ||
         m_X > m_ScreenWidth + m_Width ||
@@ -94,43 +72,33 @@ void EnemyProjectile::Update(float deltaTime)
     }
 }
 
-void EnemyProjectile::Render(
-    EngineMaxing::Renderer& renderer
-)
+void EnemyProjectile::Render(EngineMaxing::Renderer& renderer)
 {
     if (!m_Texture || !m_Texture->IsValid())
         return;
 
     renderer.DrawSprite(
         *m_Texture,
-        m_X,
-        m_Y,
-        m_Width,
-        m_Height,
+        m_X, m_Y,
+        m_Width, m_Height,
         m_Rotation,
         m_Animation.GetCurrentFrame(),
-        16,
-        16
+        16, 16
     );
 }
 
-void EnemyProjectile::OnCollisionEnter(
-    EngineMaxing::Actor& other
-)
+void EnemyProjectile::OnCollisionEnter(EngineMaxing::Actor& other)
 {
     if (IsDestroyed() || other.IsDestroyed())
         return;
 
     Player* player = dynamic_cast<Player*>(&other);
 
-    if (player != nullptr)
+    if (player)
     {
-        std::cout
-            << "[Player] Hit by enemy projectile!"
-            << std::endl;
+        std::cout << "[Player] Hit by enemy projectile!" << std::endl;
 
         player->Explode();
-
         Destroy();
     }
 }

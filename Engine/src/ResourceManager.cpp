@@ -6,26 +6,17 @@
 
 namespace EngineMaxing
 {
-
-    static bool ReadFile(
-        const std::string& filepath,
-        std::string& content
-    )
+    static bool ReadFile(const std::string& filepath, std::string& content)
     {
         std::ifstream file(filepath);
 
         if (!file.is_open())
         {
-            std::cerr
-                << "Failed to open file: "
-                << filepath
-                << std::endl;
-
+            std::cerr << "Failed to open file: " << filepath << std::endl;
             return false;
         }
 
         std::stringstream buffer;
-
         buffer << file.rdbuf();
 
         content = buffer.str();
@@ -33,47 +24,29 @@ namespace EngineMaxing
         return !file.bad();
     }
 
-
-    std::shared_ptr<Texture2D>
-        ResourceManager::LoadTexture(
-            const std::string& filepath
-        )
+    std::shared_ptr<Texture2D> ResourceManager::LoadTexture(const std::string& filepath)
     {
-        auto it = m_Textures.find(filepath);
+        auto existingTexture = GetTexture(filepath);
 
-        if (it != m_Textures.end())
+        if (existingTexture)
         {
-            std::cout
-                << "Reusing texture: "
-                << filepath
-                << std::endl;
-
-            return it->second;
+            std::cout << "Reusing texture: " << filepath << std::endl;
+            return existingTexture;
         }
 
-        auto texture =
-            std::make_shared<Texture2D>(
-                filepath.c_str()
-            );
+        auto texture = std::make_shared<Texture2D>(filepath.c_str());
 
         if (!texture->IsValid())
             return nullptr;
 
         m_Textures[filepath] = texture;
 
-        std::cout
-            << "Texture loaded: "
-            << filepath
-            << std::endl;
+        std::cout << "Texture loaded: " << filepath << std::endl;
 
         return texture;
     }
 
-
-    std::shared_ptr<Texture2D>
-        ResourceManager::GetTexture(
-            const std::string& filepath
-        ) const
+    std::shared_ptr<Texture2D> ResourceManager::GetTexture(const std::string& filepath) const
     {
         auto it = m_Textures.find(filepath);
 
@@ -83,32 +56,22 @@ namespace EngineMaxing
         return nullptr;
     }
 
-
-    void ResourceManager::UnloadTexture(
-        const std::string& filepath
-    )
+    void ResourceManager::UnloadTexture(const std::string& filepath)
     {
         m_Textures.erase(filepath);
     }
 
-
-    std::shared_ptr<Shader>
-        ResourceManager::LoadShader(
-            const std::string& name,
-            const std::string& vertexPath,
-            const std::string& fragmentPath
-        )
+    std::shared_ptr<Shader> ResourceManager::LoadShader(
+        const std::string& name,
+        const std::string& vertexPath,
+        const std::string& fragmentPath)
     {
-        auto it = m_Shaders.find(name);
+        auto existingShader = GetShader(name);
 
-        if (it != m_Shaders.end())
+        if (existingShader)
         {
-            std::cout
-                << "Reusing shader: "
-                << name
-                << std::endl;
-
-            return it->second;
+            std::cout << "Reusing shader: " << name << std::endl;
+            return existingShader;
         }
 
         std::string vertexSource;
@@ -122,34 +85,20 @@ namespace EngineMaxing
 
         auto shader = std::make_shared<Shader>();
 
-        if (!shader->Initialize(
-            vertexSource.c_str(),
-            fragmentSource.c_str()
-        ))
+        if (!shader->Initialize(vertexSource.c_str(), fragmentSource.c_str()))
         {
-            std::cerr
-                << "Failed to load shader: "
-                << name
-                << std::endl;
-
+            std::cerr << "Failed to load shader: " << name << std::endl;
             return nullptr;
         }
 
         m_Shaders[name] = shader;
 
-        std::cout
-            << "Shader loaded: "
-            << name
-            << std::endl;
+        std::cout << "Shader loaded: " << name << std::endl;
 
         return shader;
     }
 
-
-    std::shared_ptr<Shader>
-        ResourceManager::GetShader(
-            const std::string& name
-        ) const
+    std::shared_ptr<Shader> ResourceManager::GetShader(const std::string& name) const
     {
         auto it = m_Shaders.find(name);
 
@@ -159,14 +108,10 @@ namespace EngineMaxing
         return nullptr;
     }
 
-
-    void ResourceManager::UnloadShader(
-        const std::string& name
-    )
+    void ResourceManager::UnloadShader(const std::string& name)
     {
         m_Shaders.erase(name);
     }
-
 
     void ResourceManager::Clear()
     {

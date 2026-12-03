@@ -4,6 +4,7 @@
 #include "Rusher.h"
 
 #include <iostream>
+#include <utility>
 
 EnemySpawner::EnemySpawner(
     EngineMaxing::Level& level,
@@ -14,8 +15,7 @@ EnemySpawner::EnemySpawner(
     std::shared_ptr<EngineMaxing::Texture2D> explosionTexture,
     std::shared_ptr<EngineMaxing::Texture2D> projectileTexture,
     int screenWidth,
-    int screenHeight
-)
+    int screenHeight)
     : m_Level(level),
     m_Physics(physics),
     m_Player(&player),
@@ -32,30 +32,25 @@ EnemySpawner::EnemySpawner(
 
 void EnemySpawner::Update(float deltaTime)
 {
-
-    if (m_PlayerLifetime.expired())
+    if (m_PlayerLifetime.expired() ||
+        !m_Player ||
+        m_Player->IsDestroyed())
+    {
         return;
-
-    if (!m_Player || m_Player->IsDestroyed())
-        return;
-
+    }
 
     m_LonerTimer += deltaTime;
     m_RusherTimer += deltaTime;
 
-
     if (m_LonerTimer >= m_LonerInterval)
     {
         SpawnLoner();
-
         m_LonerTimer -= m_LonerInterval;
     }
-
 
     if (m_RusherTimer >= m_RusherInterval)
     {
         SpawnRusher();
-
         m_RusherTimer -= m_RusherInterval;
     }
 }
@@ -75,15 +70,11 @@ void EnemySpawner::SpawnLoner()
     auto loner = std::make_unique<Loner>(
         m_LonerTexture,
         m_Physics,
-        -32.0f,
-        randomY,
+        -32.0f, randomY,
         m_ScreenWidth
     );
 
-    loner->ConfigureExplosion(
-        m_Level,
-        m_ExplosionTexture
-    );
+    loner->ConfigureExplosion(m_Level, m_ExplosionTexture);
 
     loner->ConfigureShooting(
         m_Physics,
@@ -114,10 +105,7 @@ void EnemySpawner::SpawnRusher()
         m_ScreenHeight + 16.0f
     );
 
-    rusher->ConfigureExplosion(
-        m_Level,
-        m_ExplosionTexture
-    );
+    rusher->ConfigureExplosion(m_Level, m_ExplosionTexture);
 
     m_Level.AddActor(std::move(rusher));
 }

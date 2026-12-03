@@ -1,4 +1,3 @@
-
 #include "Texture2D.h"
 
 #include <glad/glad.h>
@@ -25,48 +24,27 @@ namespace EngineMaxing
 
         if (!data)
         {
-            std::cerr << "Failed to load texture: "
-                << filepath << std::endl;
+            std::cerr << "Failed to load texture: " << filepath << std::endl;
             return;
         }
 
+        // Make magenta pixels transparent
         for (int i = 0; i < m_Width * m_Height * 4; i += 4)
         {
-            if (data[i] == 255 &&
-                data[i + 1] == 0 &&
-                data[i + 2] == 255)
+            if (data[i] == 255 && data[i + 1] == 0 && data[i + 2] == 255)
             {
                 data[i + 3] = 0;
             }
         }
 
         glGenTextures(1, &m_TextureID);
-
         glBindTexture(GL_TEXTURE_2D, m_TextureID);
 
-        glTexParameteri(
-            GL_TEXTURE_2D,
-            GL_TEXTURE_WRAP_S,
-            GL_CLAMP_TO_EDGE
-        );
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-        glTexParameteri(
-            GL_TEXTURE_2D,
-            GL_TEXTURE_WRAP_T,
-            GL_CLAMP_TO_EDGE
-        );
-
-        glTexParameteri(
-            GL_TEXTURE_2D,
-            GL_TEXTURE_MIN_FILTER,
-            GL_NEAREST
-        );
-
-        glTexParameteri(
-            GL_TEXTURE_2D,
-            GL_TEXTURE_MAG_FILTER,
-            GL_NEAREST
-        );
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
         glTexImage2D(
             GL_TEXTURE_2D,
@@ -84,8 +62,7 @@ namespace EngineMaxing
 
         glBindTexture(GL_TEXTURE_2D, 0);
 
-        std::cout << "Texture loaded: "
-            << filepath << std::endl;
+        std::cout << "Texture loaded: " << filepath << std::endl;
     }
 
     Texture2D::~Texture2D()

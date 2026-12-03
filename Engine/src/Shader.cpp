@@ -1,28 +1,11 @@
-
 #include "Shader.h"
 
 #include <glad/glad.h>
-#include <iostream>
 #include <glm/gtc/type_ptr.hpp>
+#include <iostream>
 
 namespace EngineMaxing
 {
-    void Shader::SetMat4(
-        const char* name,
-        const glm::mat4& matrix) const
-    {
-        int location = glGetUniformLocation(
-            m_ProgramID, name
-        );
-
-        glUniformMatrix4fv(
-            location,
-            1,
-            GL_FALSE,
-            glm::value_ptr(matrix)
-        );
-    }
-
     Shader::Shader()
         : m_ProgramID(0)
     {
@@ -33,9 +16,7 @@ namespace EngineMaxing
         Shutdown();
     }
 
-    unsigned int Shader::CompileShader(
-        unsigned int type,
-        const char* source)
+    unsigned int Shader::CompileShader(unsigned int type, const char* source)
     {
         unsigned int shader = glCreateShader(type);
 
@@ -49,11 +30,9 @@ namespace EngineMaxing
         {
             char infoLog[512];
 
-            glGetShaderInfoLog(
-                shader, 512, nullptr, infoLog);
+            glGetShaderInfoLog(shader, 512, nullptr, infoLog);
 
-            std::cerr << "Shader compilation error: "
-                << infoLog << std::endl;
+            std::cerr << "Shader compilation error: " << infoLog << std::endl;
 
             glDeleteShader(shader);
 
@@ -63,24 +42,16 @@ namespace EngineMaxing
         return shader;
     }
 
-    bool Shader::Initialize(
-        const char* vertexSource,
-        const char* fragmentSource)
+    bool Shader::Initialize(const char* vertexSource, const char* fragmentSource)
     {
         Shutdown();
 
-        unsigned int vertexShader = CompileShader(
-            GL_VERTEX_SHADER,
-            vertexSource
-        );
+        unsigned int vertexShader = CompileShader(GL_VERTEX_SHADER, vertexSource);
 
         if (!vertexShader)
             return false;
 
-        unsigned int fragmentShader = CompileShader(
-            GL_FRAGMENT_SHADER,
-            fragmentSource
-        );
+        unsigned int fragmentShader = CompileShader(GL_FRAGMENT_SHADER, fragmentSource);
 
         if (!fragmentShader)
         {
@@ -92,16 +63,10 @@ namespace EngineMaxing
 
         glAttachShader(m_ProgramID, vertexShader);
         glAttachShader(m_ProgramID, fragmentShader);
-
         glLinkProgram(m_ProgramID);
 
         int success;
-
-        glGetProgramiv(
-            m_ProgramID,
-            GL_LINK_STATUS,
-            &success
-        );
+        glGetProgramiv(m_ProgramID, GL_LINK_STATUS, &success);
 
         glDeleteShader(vertexShader);
         glDeleteShader(fragmentShader);
@@ -110,11 +75,9 @@ namespace EngineMaxing
         {
             char infoLog[512];
 
-            glGetProgramInfoLog(
-                m_ProgramID, 512, nullptr, infoLog);
+            glGetProgramInfoLog(m_ProgramID, 512, nullptr, infoLog);
 
-            std::cerr << "Shader linking error: "
-                << infoLog << std::endl;
+            std::cerr << "Shader linking error: " << infoLog << std::endl;
 
             Shutdown();
 
@@ -143,29 +106,24 @@ namespace EngineMaxing
         }
     }
 
-    void Shader::SetVec4(
-        const char* name,
-        float x,
-        float y,
-        float z,
-        float w) const
+    void Shader::SetMat4(const char* name, const glm::mat4& matrix) const
     {
-        int location = glGetUniformLocation(
-            m_ProgramID, name
-        );
+        int location = glGetUniformLocation(m_ProgramID, name);
 
-        glUniform4f(location, x, y, z, w);
+        glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
     }
 
-    void Shader::SetFloat(
-        const char* name,
-        float value) const
+    void Shader::SetFloat(const char* name, float value) const
     {
-        int location = glGetUniformLocation(
-            m_ProgramID, name
-        );
+        int location = glGetUniformLocation(m_ProgramID, name);
 
         glUniform1f(location, value);
     }
 
+    void Shader::SetVec4(const char* name, float x, float y, float z, float w) const
+    {
+        int location = glGetUniformLocation(m_ProgramID, name);
+
+        glUniform4f(location, x, y, z, w);
+    }
 }

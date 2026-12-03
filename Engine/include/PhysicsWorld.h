@@ -7,7 +7,6 @@ namespace EngineMaxing
     class PhysicsWorld
     {
     public:
-
         PhysicsWorld();
         ~PhysicsWorld();
 
@@ -17,11 +16,9 @@ namespace EngineMaxing
         void Update(float deltaTime);
 
         b2WorldId GetWorldID() const;
-
         bool IsValid() const;
 
     private:
-
         void ProcessCollisionEvents();
 
         b2WorldId m_WorldID = b2_nullWorldId;
@@ -29,7 +26,6 @@ namespace EngineMaxing
         float m_Accumulator = 0.0f;
 
         static constexpr float m_FixedTimeStep = 1.0f / 60.0f;
-
         static constexpr int m_SubStepCount = 4;
     };
 }

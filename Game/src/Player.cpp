@@ -13,21 +13,11 @@ Player::Player(
     EngineMaxing::InputManager& input,
     EngineMaxing::PhysicsWorld& physics,
     int screenWidth,
-    int screenHeight
-)
+    int screenHeight)
     : m_Texture(texture),
     m_Input(input),
-    m_Body(
-        physics,
-        screenWidth / 2.0f,
-        100.0f
-    ),
-    m_Collider(
-        m_Body,
-        48.0f,
-        48.0f,
-        true
-    ),
+    m_Body(physics, screenWidth / 2.0f, 100.0f),
+    m_Collider(m_Body, 48.0f, 48.0f, true),
     m_ScreenWidth(screenWidth),
     m_ScreenHeight(screenHeight)
 {
@@ -38,32 +28,17 @@ Player::Player(
     m_Height = 64.0f;
 
     m_Animation.SetFrame(3);
-
     m_Body.SetOwner(this);
 }
 
 void Player::Update(float deltaTime)
 {
-
-    m_FireTimer = std::max(
-        0.0f,
-        m_FireTimer - deltaTime
-    );
-
-    if (m_Input.IsFirePressed() &&
-        m_FireTimer <= 0.0f)
-    {
-        Shoot();
-
-        m_FireTimer = m_FireCooldown;
-    }
+    UpdateShooting(deltaTime);
 
     float moveX = m_Input.GetHorizontal();
     float moveY = m_Input.GetVertical();
 
-    float length = std::sqrt(
-        moveX * moveX + moveY * moveY
-    );
+    float length = std::sqrt(moveX * moveX + moveY * moveY);
 
     if (length > 1.0f)
     {
@@ -71,6 +46,23 @@ void Player::Update(float deltaTime)
         moveY /= length;
     }
 
+    UpdateMovement(moveX, moveY, deltaTime);
+    UpdateAnimation(moveX, deltaTime);
+}
+
+void Player::UpdateShooting(float deltaTime)
+{
+    m_FireTimer = std::max(0.0f, m_FireTimer - deltaTime);
+
+    if (m_Input.IsFirePressed() && m_FireTimer <= 0.0f)
+    {
+        Shoot();
+        m_FireTimer = m_FireCooldown;
+    }
+}
+
+void Player::UpdateMovement(float moveX, float moveY, float deltaTime)
+{
     m_X += moveX * m_Speed * deltaTime;
     m_Y += moveY * m_Speed * deltaTime;
 
@@ -87,117 +79,92 @@ void Player::Update(float deltaTime)
     );
 
     m_Body.SetPosition(m_X, m_Y);
+}
 
+void Player::UpdateAnimation(float moveX, float deltaTime)
+{
     int targetFrame = 3;
 
     if (moveX < -0.1f)
         targetFrame = 0;
-
     else if (moveX > 0.1f)
         targetFrame = 6;
 
     if (targetFrame != m_TargetFrame)
     {
         m_TargetFrame = targetFrame;
-
-        m_Animation.PlayTo(
-            m_TargetFrame,
-            0.05f
-        );
+        m_Animation.PlayTo(m_TargetFrame, 0.05f);
     }
 
     m_Animation.Update(deltaTime);
 }
 
-void Player::Render(
-    EngineMaxing::Renderer& renderer
-)
+void Player::Render(EngineMaxing::Renderer& renderer)
 {
     if (!m_Texture)
         return;
 
     renderer.DrawSprite(
         *m_Texture,
-        m_X,
-        m_Y,
-        m_Width,
-        m_Height,
+        m_X, m_Y,
+        m_Width, m_Height,
         m_Rotation,
         m_Animation.GetCurrentFrame(),
-        64,
-        64
+        64, 64
     );
-
 }
 
-void Player::OnCollisionEnter(
-    EngineMaxing::Actor& other
-)
+void Player::OnCollisionEnter(EngineMaxing::Actor& other)
 {
     if (IsDestroyed() || other.IsDestroyed())
         return;
 
     Enemy* enemy = dynamic_cast<Enemy*>(&other);
 
-    if (enemy != nullptr)
+    if (enemy)
     {
-        std::cout
-            << "[Player] Collision with enemy!"
-            << std::endl;
+        std::cout << "[Player] Collision with enemy!" << std::endl;
 
         enemy->Explode();
-
         Explode();
     }
 }
 
-void Player::OnCollisionExit(
-    EngineMaxing::Actor& other
-)
+void Player::OnCollisionExit(EngineMaxing::Actor& other)
 {
-    std::cout << "[Player] Collision ended!"
-        << std::endl;
+    std::cout << "[Player] Collision ended!" << std::endl;
 }
 
 void Player::ConfigureShooting(
     EngineMaxing::Level& level,
     EngineMaxing::PhysicsWorld& physics,
-    std::shared_ptr<EngineMaxing::Texture2D> missileTexture
-)
+    std::shared_ptr<EngineMaxing::Texture2D> missileTexture)
 {
     m_Level = &level;
-
     m_Physics = &physics;
-
     m_MissileTexture = missileTexture;
 }
 
 void Player::Shoot()
 {
-    if (!m_Level ||
-        !m_Physics ||
-        !m_MissileTexture)
-    {
+    if (!m_Level || !m_Physics || !m_MissileTexture)
         return;
-    }
+
+    float missileY = m_Y + m_Height / 2.0f + 16.0f;
 
     m_Level->AddActor(
         std::make_unique<Missile>(
             m_MissileTexture,
             *m_Physics,
-            m_X,
-            m_Y + m_Height / 2.0f + 16.0f,
+            m_X, missileY,
             m_ScreenHeight,
-            16,
-            16,
-            2
+            16, 16, 2
         )
     );
 }
 
 void Player::ConfigureExplosion(
-    std::shared_ptr<EngineMaxing::Texture2D> explosionTexture
-)
+    std::shared_ptr<EngineMaxing::Texture2D> explosionTexture)
 {
     m_ExplosionTexture = explosionTexture;
 }
@@ -216,9 +183,7 @@ void Player::Explode()
     {
         m_Level->AddActor(
             std::make_unique<Explosion>(
-                m_ExplosionTexture,
-                m_X,
-                m_Y
+                m_ExplosionTexture, m_X, m_Y
             )
         );
     }

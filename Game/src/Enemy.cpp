@@ -3,11 +3,9 @@
 
 void Enemy::ConfigureExplosion(
     EngineMaxing::Level& level,
-    std::shared_ptr<EngineMaxing::Texture2D> explosionTexture
-)
+    std::shared_ptr<EngineMaxing::Texture2D> explosionTexture)
 {
     m_Level = &level;
-
     m_ExplosionTexture = explosionTexture;
 }
 
@@ -20,9 +18,7 @@ void Enemy::Explode()
     {
         m_Level->AddActor(
             std::make_unique<Explosion>(
-                m_ExplosionTexture,
-                m_X,
-                m_Y
+                m_ExplosionTexture, m_X, m_Y
             )
         );
     }
