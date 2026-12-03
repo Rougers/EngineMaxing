@@ -51,11 +51,16 @@ bool XenonGame::OnCreate()
         ASSETS_PATH "/Textures/LonerA.bmp"
     );
 
+    auto explosionTexture = resources.LoadTexture(
+        ASSETS_PATH "/Textures/explode64.bmp"
+    );
+
     if (!ship ||
         !backgroundTexture ||
         !foregroundTexture ||
         !missileTexture ||
-        !lonerTexture)
+        !lonerTexture ||
+        !explosionTexture)
     {
         std::cerr
             << "Failed to load game textures!"
@@ -125,15 +130,20 @@ bool XenonGame::OnCreate()
 
     // Create Loner
 
-    m_Level->AddActor(
-        std::make_unique<Loner>(
-            lonerTexture,
-            *m_Physics,
-            -32.0f,
-            550.0f,
-            width
-        )
+    auto loner = std::make_unique<Loner>(
+        lonerTexture,
+        *m_Physics,
+        -32.0f,
+        550.0f,
+        width
     );
+
+    loner->ConfigureExplosion(
+        *m_Level,
+        explosionTexture
+    );
+
+    m_Level->AddActor(std::move(loner));
 
     std::cout
         << "XenonGame initialized!"

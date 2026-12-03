@@ -125,7 +125,7 @@ void Missile::OnCollisionEnter(
 
     if (loner != nullptr)
     {
-        loner->Destroy();
+        loner->Explode();
 
         Destroy();
     }
