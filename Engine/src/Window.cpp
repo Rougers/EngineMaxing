@@ -1,4 +1,3 @@
-
 #include "Window.h"
 
 #include <glad/glad.h>
@@ -6,23 +5,12 @@
 
 namespace EngineMaxing
 {
-    Window::Window()
-        : m_Window(nullptr),
-        m_Context(nullptr),
-        m_Running(false),
-        m_SDLInitialized(false)
-    {
-    }
-
     Window::~Window()
     {
         Shutdown();
     }
 
-    bool Window::Initialize(
-        const char* title,
-        int width,
-        int height)
+    bool Window::Initialize(const char* title, int width, int height)
     {
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
@@ -32,22 +20,11 @@ namespace EngineMaxing
 
         m_SDLInitialized = true;
 
-        SDL_GL_SetAttribute(
-            SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-        SDL_GL_SetAttribute(
-            SDL_GL_CONTEXT_MINOR_VERSION, 3);
-
-        SDL_GL_SetAttribute(
-            SDL_GL_CONTEXT_PROFILE_MASK,
-            SDL_GL_CONTEXT_PROFILE_CORE);
-
-        m_Window = SDL_CreateWindow(
-            title,
-            width,
-            height,
-            SDL_WINDOW_OPENGL
-        );
+        m_Window = SDL_CreateWindow(title, width, height, SDL_WINDOW_OPENGL);
 
         if (!m_Window)
         {
@@ -65,33 +42,24 @@ namespace EngineMaxing
             return false;
         }
 
-        if (!gladLoadGLLoader(
-            (GLADloadproc)SDL_GL_GetProcAddress))
+        if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress))
         {
-            std::cerr << "Failed to initialize GLAD"
-                << std::endl;
-
+            std::cerr << "Failed to initialize GLAD" << std::endl;
             Shutdown();
             return false;
         }
 
         int pixelWidth, pixelHeight;
 
-        SDL_GetWindowSizeInPixels(
-            m_Window, &pixelWidth, &pixelHeight);
-
+        SDL_GetWindowSizeInPixels(m_Window, &pixelWidth, &pixelHeight);
         glViewport(0, 0, pixelWidth, pixelHeight);
 
         SDL_GL_SetSwapInterval(1);
 
         m_Running = true;
 
-        std::cout << "EngineMaxing initialized!"
-            << std::endl;
-
-        std::cout << "OpenGL Version: "
-            << glGetString(GL_VERSION)
-            << std::endl;
+        std::cout << "EngineMaxing initialized!" << std::endl;
+        std::cout << "OpenGL Version: " << glGetString(GL_VERSION) << std::endl;
 
         return true;
     }
@@ -103,9 +71,7 @@ namespace EngineMaxing
         while (SDL_PollEvent(&event))
         {
             if (event.type == SDL_EVENT_QUIT)
-            {
                 m_Running = false;
-            }
         }
     }
 

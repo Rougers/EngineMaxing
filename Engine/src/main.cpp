@@ -1,8 +1,7 @@
 #include "XenonGame.h"
 
-int main(int argc, char* argv[])
+int main()
 {
     XenonGame game;
-
     return game.Run();
 }

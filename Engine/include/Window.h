@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <SDL3/SDL.h>
@@ -8,7 +7,7 @@ namespace EngineMaxing
     class Window
     {
     public:
-        Window();
+        Window() = default;
         ~Window();
 
         Window(const Window&) = delete;
@@ -23,10 +22,10 @@ namespace EngineMaxing
         bool IsRunning() const;
 
     private:
-        SDL_Window* m_Window;
-        SDL_GLContext m_Context;
+        SDL_Window* m_Window = nullptr;
+        SDL_GLContext m_Context = nullptr;
 
-        bool m_Running;
-        bool m_SDLInitialized;
+        bool m_Running = false;
+        bool m_SDLInitialized = false;
     };
 }
