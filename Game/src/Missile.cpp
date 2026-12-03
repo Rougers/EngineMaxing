@@ -1,6 +1,6 @@
 #include "Missile.h"
 #include "Renderer.h"
-#include "Loner.h"
+#include "Enemy.h"
 
 #include <vector>
 
@@ -116,11 +116,11 @@ void Missile::OnCollisionEnter(
     if (IsDestroyed() || other.IsDestroyed())
         return;
 
-    Loner* loner = dynamic_cast<Loner*>(&other);
+    Enemy* enemy = dynamic_cast<Enemy*>(&other);
 
-    if (loner != nullptr)
+    if (enemy != nullptr)
     {
-        loner->Explode();
+        enemy->Explode();
 
         Destroy();
     }

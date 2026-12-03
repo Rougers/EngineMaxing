@@ -1,6 +1,5 @@
 #include "Loner.h"
 #include "Renderer.h"
-#include "Explosion.h"
 #include "EnemyProjectile.h"
 #include "Player.h"
 
@@ -47,6 +46,7 @@ Loner::Loner(
 
 void Loner::Update(float deltaTime)
 {
+    // Horizontal movement
 
     m_X += m_Speed * deltaTime;
 
@@ -54,6 +54,7 @@ void Loner::Update(float deltaTime)
 
     m_Animation.Update(deltaTime);
 
+    // Destroy outside the screen
 
     if (m_X - m_Width / 2.0f > m_ScreenWidth)
     {
@@ -61,6 +62,7 @@ void Loner::Update(float deltaTime)
         return;
     }
 
+    // Shooting timer
 
     if (m_X >= 0.0f && m_X <= m_ScreenWidth)
     {
@@ -94,6 +96,7 @@ void Loner::Render(
         64
     );
 
+    // Debug collider
 
     renderer.DrawRectangle(
         m_X,
@@ -106,35 +109,6 @@ void Loner::Render(
         0.0f,
         0.25f
     );
-}
-
-void Loner::ConfigureExplosion(
-    EngineMaxing::Level& level,
-    std::shared_ptr<EngineMaxing::Texture2D> explosionTexture
-)
-{
-    m_Level = &level;
-
-    m_ExplosionTexture = explosionTexture;
-}
-
-void Loner::Explode()
-{
-    if (IsDestroyed())
-        return;
-
-    if (m_Level && m_ExplosionTexture)
-    {
-        m_Level->AddActor(
-            std::make_unique<Explosion>(
-                m_ExplosionTexture,
-                m_X,
-                m_Y
-            )
-        );
-    }
-
-    Destroy();
 }
 
 void Loner::ConfigureShooting(
@@ -164,7 +138,6 @@ void Loner::Shoot()
     {
         return;
     }
-
 
     if (m_PlayerLifetime.expired())
     {

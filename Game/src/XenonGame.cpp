@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Renderer.h"
 #include "Loner.h"
+#include "Rusher.h"
 
 #include <iostream>
 #include <utility>
@@ -55,13 +56,18 @@ bool XenonGame::OnCreate()
         ASSETS_PATH "/Textures/EnWeap6.bmp"
     );
 
+    auto rusherTexture = resources.LoadTexture(
+        ASSETS_PATH "/Textures/rusher.bmp"
+    );
+
     if (!ship ||
         !backgroundTexture ||
         !foregroundTexture ||
         !missileTexture ||
         !lonerTexture ||
         !explosionTexture ||
-        !enemyProjectileTexture)
+        !enemyProjectileTexture ||
+        !rusherTexture)
     {
         std::cerr
             << "Failed to load game textures!"
@@ -151,6 +157,21 @@ bool XenonGame::OnCreate()
     );
 
     m_Level->AddActor(std::move(loner));
+
+
+    auto rusher = std::make_unique<Rusher>(
+        rusherTexture,
+        *m_Physics,
+        width * 0.75f,
+        height + 16.0f
+    );
+
+    rusher->ConfigureExplosion(
+        *m_Level,
+        explosionTexture
+    );
+
+    m_Level->AddActor(std::move(rusher));
 
     std::cout
         << "XenonGame initialized!"
