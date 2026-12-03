@@ -42,25 +42,33 @@ Open the x64 Native Tools Command Prompt for Visual Studio and navigate to the p
 
 Initialize the project dependencies:
 
-```cmd
+```cmd x64
+git clone https://github.com/Rougers/EngineMaxing
+```
+
+```cmd x64
+cd EngineMaxing
+```
+
+```cmd x64
 setup.bat
 ```
 
 Configure the project:
 
-```cmd
+```cmd x64
 cmake --preset windows-debug
 ```
 
 Build the project:
 
-```cmd
+```cmd x64
 cmake --build build
 ```
 
 Run the game:
 
-```cmd
+```cmd x64
 build\Xenon2000.exe
 ```
 
