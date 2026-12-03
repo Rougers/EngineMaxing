@@ -32,6 +32,10 @@ public:
         EngineMaxing::Renderer& renderer
     ) override;
 
+    void OnCollisionEnter(
+        EngineMaxing::Actor& other
+    ) override;
+
 private:
 
     std::shared_ptr<EngineMaxing::Texture2D>

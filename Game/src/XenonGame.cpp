@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "TestObstacle.h"
 #include "Renderer.h"
+#include "Loner.h"
 
 #include <iostream>
 #include <utility>
@@ -46,10 +47,15 @@ bool XenonGame::OnCreate()
         ASSETS_PATH "/Textures/missile.bmp"
     );
 
+    auto lonerTexture = resources.LoadTexture(
+        ASSETS_PATH "/Textures/LonerA.bmp"
+    );
+
     if (!ship ||
         !backgroundTexture ||
         !foregroundTexture ||
-        !missileTexture)
+        !missileTexture ||
+        !lonerTexture)
     {
         std::cerr
             << "Failed to load game textures!"
@@ -117,13 +123,15 @@ bool XenonGame::OnCreate()
 
     m_Level->AddActor(std::move(player));
 
-    // Create test obstacle
+    // Create Loner
 
     m_Level->AddActor(
-        std::make_unique<TestObstacle>(
+        std::make_unique<Loner>(
+            lonerTexture,
             *m_Physics,
-            640.0f,
-            360.0f
+            -32.0f,
+            550.0f,
+            width
         )
     );
 

@@ -1,5 +1,6 @@
 #include "Missile.h"
 #include "Renderer.h"
+#include "Loner.h"
 
 #include <vector>
 
@@ -109,4 +110,23 @@ void Missile::Render(
         0.0f,
         0.25f
     );
+
+
+}
+
+void Missile::OnCollisionEnter(
+    EngineMaxing::Actor& other
+)
+{
+    if (IsDestroyed() || other.IsDestroyed())
+        return;
+
+    Loner* loner = dynamic_cast<Loner*>(&other);
+
+    if (loner != nullptr)
+    {
+        loner->Destroy();
+
+        Destroy();
+    }
 }
