@@ -87,7 +87,7 @@ add_executable(Xenon2000
     Game/src/Missile.cpp
     Game/src/Loner.cpp
     Game/src/Explosion.cpp
-
+    Game/src/EnemyProjectile.cpp
 
 )
 

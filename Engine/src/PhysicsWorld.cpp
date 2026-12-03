@@ -74,7 +74,6 @@ namespace EngineMaxing
                     );
             };
 
-        // Collision Enter
         for (int i = 0; i < events.beginCount; i++)
         {
             const auto& event = events.beginEvents[i];
@@ -95,7 +94,6 @@ namespace EngineMaxing
                 actorB->OnCollisionEnter(*actorA);
         }
 
-        // Collision Exit
         for (int i = 0; i < events.endCount; i++)
         {
             const auto& event = events.endEvents[i];

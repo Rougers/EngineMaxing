@@ -6,7 +6,6 @@
 
 namespace EngineMaxing
 {
-    // Read file
 
     static bool ReadFile(
         const std::string& filepath,
@@ -34,7 +33,6 @@ namespace EngineMaxing
         return !file.bad();
     }
 
-    // Load texture
 
     std::shared_ptr<Texture2D>
         ResourceManager::LoadTexture(
@@ -71,7 +69,6 @@ namespace EngineMaxing
         return texture;
     }
 
-    // Get texture
 
     std::shared_ptr<Texture2D>
         ResourceManager::GetTexture(
@@ -86,7 +83,6 @@ namespace EngineMaxing
         return nullptr;
     }
 
-    // Unload texture
 
     void ResourceManager::UnloadTexture(
         const std::string& filepath
@@ -95,7 +91,6 @@ namespace EngineMaxing
         m_Textures.erase(filepath);
     }
 
-    // Load shader
 
     std::shared_ptr<Shader>
         ResourceManager::LoadShader(
@@ -150,7 +145,6 @@ namespace EngineMaxing
         return shader;
     }
 
-    // Get shader
 
     std::shared_ptr<Shader>
         ResourceManager::GetShader(
@@ -165,7 +159,6 @@ namespace EngineMaxing
         return nullptr;
     }
 
-    // Unload shader
 
     void ResourceManager::UnloadShader(
         const std::string& name
@@ -174,7 +167,6 @@ namespace EngineMaxing
         m_Shaders.erase(name);
     }
 
-    // Clear resources
 
     void ResourceManager::Clear()
     {

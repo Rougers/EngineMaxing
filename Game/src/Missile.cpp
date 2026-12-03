@@ -4,7 +4,6 @@
 
 #include <vector>
 
-// Constructor
 
 Missile::Missile(
     std::shared_ptr<EngineMaxing::Texture2D> texture,
@@ -36,7 +35,6 @@ Missile::Missile(
 
     m_Body.SetOwner(this);
 
-    // Create animation frames
 
     std::vector<int> frames;
 
@@ -52,23 +50,22 @@ Missile::Missile(
     );
 }
 
-// Update missile
 
 void Missile::Update(float deltaTime)
 {
-    // Move upwards
+
 
     m_Y += m_Speed * deltaTime;
 
-    // Update physics body
+
 
     m_Body.SetPosition(m_X, m_Y);
 
-    // Update animation
+
 
     m_Animation.Update(deltaTime);
 
-    // Destroy missile outside screen
+
 
     if (m_Y - m_Height / 2.0f > m_ScreenHeight)
     {
@@ -76,7 +73,6 @@ void Missile::Update(float deltaTime)
     }
 }
 
-// Render missile
 
 void Missile::Render(
     EngineMaxing::Renderer& renderer
@@ -97,7 +93,6 @@ void Missile::Render(
         m_FrameHeight
     );
 
-    // Debug collider
 
     renderer.DrawRectangle(
         m_X,

@@ -38,7 +38,6 @@ int main(int argc, char* argv[])
 
     EngineMaxing::ResourceManager resources;
 
-    // Load textures
     auto ship = resources.LoadTexture(
         ASSETS_PATH "/Textures/ship.png"
     );
@@ -64,7 +63,6 @@ int main(int argc, char* argv[])
     EngineMaxing::InputManager input;
     EngineMaxing::Time time;
 
-    // Physics World
     EngineMaxing::PhysicsWorld physics;
 
     if (!b2World_IsValid(physics.GetWorldID()))
@@ -75,7 +73,6 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    // Parallax Background
     EngineMaxing::ParallaxBackground background(
         width,
         height
@@ -91,7 +88,6 @@ int main(int argc, char* argv[])
         100.0f
     );
 
-    // Create Level
     EngineMaxing::Level level;
 
     level.AddActor(
@@ -112,7 +108,6 @@ int main(int argc, char* argv[])
         )
     );
 
-    // Game Loop
     while (window.IsRunning())
     {
         time.Update();
@@ -126,14 +121,11 @@ int main(int argc, char* argv[])
 
         input.Update();
 
-        // Update
         background.Update(deltaTime);
         level.Update(deltaTime);
 
-        // Physics Update
         physics.Update(deltaTime);
 
-        // Render
         renderer.Clear(
             0.1f, 0.15f, 0.2f, 1.0f
         );

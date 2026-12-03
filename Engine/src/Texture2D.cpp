@@ -30,7 +30,6 @@ namespace EngineMaxing
             return;
         }
 
-        // Magenta Color Key Transparency
         for (int i = 0; i < m_Width * m_Height * 4; i += 4)
         {
             if (data[i] == 255 &&
@@ -45,7 +44,6 @@ namespace EngineMaxing
 
         glBindTexture(GL_TEXTURE_2D, m_TextureID);
 
-        // Texture wrapping
         glTexParameteri(
             GL_TEXTURE_2D,
             GL_TEXTURE_WRAP_S,
@@ -58,7 +56,6 @@ namespace EngineMaxing
             GL_CLAMP_TO_EDGE
         );
 
-        // Texture filtering
         glTexParameteri(
             GL_TEXTURE_2D,
             GL_TEXTURE_MIN_FILTER,
@@ -71,7 +68,6 @@ namespace EngineMaxing
             GL_NEAREST
         );
 
-        // Upload image to GPU
         glTexImage2D(
             GL_TEXTURE_2D,
             0,

@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "Renderer.h"
 #include "Missile.h"
+#include "Explosion.h"
 
 #include <algorithm>
 #include <cmath>
@@ -126,7 +127,6 @@ void Player::Render(
         64
     );
 
-    // Debug collider
     renderer.DrawRectangle(
         m_Body.GetX(),
         m_Body.GetY(),
@@ -190,4 +190,39 @@ void Player::Shoot()
             2
         )
     );
+}
+
+void Player::ConfigureExplosion(
+    std::shared_ptr<EngineMaxing::Texture2D> explosionTexture
+)
+{
+    m_ExplosionTexture = explosionTexture;
+}
+
+std::weak_ptr<bool> Player::GetLifetimeToken() const
+{
+    return m_LifetimeToken;
+}
+
+void Player::Explode()
+{
+    if (IsDestroyed())
+        return;
+
+    if (m_Level && m_ExplosionTexture)
+    {
+        m_Level->AddActor(
+            std::make_unique<Explosion>(
+                m_ExplosionTexture,
+                m_X,
+                m_Y
+            )
+        );
+    }
+
+    m_LifetimeToken.reset();
+
+    Destroy();
+
+    std::cout << "[Player] Destroyed!" << std::endl;
 }

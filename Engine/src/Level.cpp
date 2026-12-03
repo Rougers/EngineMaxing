@@ -30,7 +30,6 @@ namespace EngineMaxing
     {
         m_Updating = true;
 
-        // Update all actors
         for (auto& actor : m_Actors)
         {
             if (!actor->IsDestroyed())
@@ -41,7 +40,7 @@ namespace EngineMaxing
 
         m_Updating = false;
 
-        // Remove destroyed actors
+
         m_Actors.erase(
             std::remove_if(
                 m_Actors.begin(),
@@ -54,7 +53,6 @@ namespace EngineMaxing
             m_Actors.end()
         );
 
-        // Add newly created actors
         for (auto& actor : m_PendingActors)
         {
             if (!actor->IsDestroyed())

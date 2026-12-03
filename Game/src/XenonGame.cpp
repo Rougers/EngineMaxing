@@ -1,13 +1,11 @@
 #include "XenonGame.h"
 #include "Player.h"
-#include "TestObstacle.h"
 #include "Renderer.h"
 #include "Loner.h"
 
 #include <iostream>
 #include <utility>
 
-// Constructor
 
 XenonGame::XenonGame()
     : EngineMaxing::Application(
@@ -18,7 +16,6 @@ XenonGame::XenonGame()
 {
 }
 
-// Initialize game
 
 bool XenonGame::OnCreate()
 {
@@ -29,7 +26,6 @@ bool XenonGame::OnCreate()
     const int width = GetWidth();
     const int height = GetHeight();
 
-    // Load textures
 
     auto ship = resources.LoadTexture(
         ASSETS_PATH "/Textures/ship.png"
@@ -55,12 +51,17 @@ bool XenonGame::OnCreate()
         ASSETS_PATH "/Textures/explode64.bmp"
     );
 
+    auto enemyProjectileTexture = resources.LoadTexture(
+        ASSETS_PATH "/Textures/EnWeap6.bmp"
+    );
+
     if (!ship ||
         !backgroundTexture ||
         !foregroundTexture ||
         !missileTexture ||
         !lonerTexture ||
-        !explosionTexture)
+        !explosionTexture ||
+        !enemyProjectileTexture)
     {
         std::cerr
             << "Failed to load game textures!"
@@ -69,7 +70,6 @@ bool XenonGame::OnCreate()
         return false;
     }
 
-    // Initialize physics
 
     m_Physics =
         std::make_unique<EngineMaxing::PhysicsWorld>();
@@ -85,7 +85,6 @@ bool XenonGame::OnCreate()
         return false;
     }
 
-    // Create parallax background
 
     m_Background =
         std::make_unique<EngineMaxing::ParallaxBackground>(
@@ -103,12 +102,10 @@ bool XenonGame::OnCreate()
         100.0f
     );
 
-    // Create level
 
     m_Level =
         std::make_unique<EngineMaxing::Level>();
 
-    // Create player
 
     auto player = std::make_unique<Player>(
         ship,
@@ -118,17 +115,20 @@ bool XenonGame::OnCreate()
         height
     );
 
-    // Configure player shooting
-
     player->ConfigureShooting(
         *m_Level,
         *m_Physics,
         missileTexture
     );
 
+    player->ConfigureExplosion(
+        explosionTexture
+    );
+
+    Player* playerReference = player.get();
+
     m_Level->AddActor(std::move(player));
 
-    // Create Loner
 
     auto loner = std::make_unique<Loner>(
         lonerTexture,
@@ -143,6 +143,13 @@ bool XenonGame::OnCreate()
         explosionTexture
     );
 
+    loner->ConfigureShooting(
+        *m_Physics,
+        *playerReference,
+        enemyProjectileTexture,
+        height
+    );
+
     m_Level->AddActor(std::move(loner));
 
     std::cout
@@ -152,7 +159,6 @@ bool XenonGame::OnCreate()
     return true;
 }
 
-// Update game
 
 void XenonGame::OnUpdate(float deltaTime)
 {
@@ -163,7 +169,6 @@ void XenonGame::OnUpdate(float deltaTime)
     m_Physics->Update(deltaTime);
 }
 
-// Render game
 
 void XenonGame::OnRender(
     EngineMaxing::Renderer& renderer
@@ -174,7 +179,6 @@ void XenonGame::OnRender(
     m_Level->Render(renderer);
 }
 
-// Destroy game
 
 void XenonGame::OnDestroy()
 {

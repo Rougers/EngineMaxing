@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "Actor.h"
@@ -16,12 +15,6 @@ class Player : public EngineMaxing::Actor
 {
 public:
 
-    void ConfigureShooting(
-        EngineMaxing::Level& level,
-        EngineMaxing::PhysicsWorld& physics,
-        std::shared_ptr<EngineMaxing::Texture2D> missileTexture
-    );
-
     Player(
         std::shared_ptr<EngineMaxing::Texture2D> texture,
         EngineMaxing::InputManager& input,
@@ -30,9 +23,25 @@ public:
         int screenHeight
     );
 
+    void ConfigureShooting(
+        EngineMaxing::Level& level,
+        EngineMaxing::PhysicsWorld& physics,
+        std::shared_ptr<EngineMaxing::Texture2D> missileTexture
+    );
+
+    void ConfigureExplosion(
+        std::shared_ptr<EngineMaxing::Texture2D> explosionTexture
+    );
+
+    void Explode();
+
+    std::weak_ptr<bool> GetLifetimeToken() const;
+
     void Update(float deltaTime) override;
 
-    void Render(EngineMaxing::Renderer& renderer) override;
+    void Render(
+        EngineMaxing::Renderer& renderer
+    ) override;
 
     void OnCollisionEnter(
         EngineMaxing::Actor& other
@@ -51,8 +60,13 @@ private:
     std::shared_ptr<EngineMaxing::Texture2D>
         m_MissileTexture;
 
-    float m_FireCooldown = 0.2f;
+    std::shared_ptr<EngineMaxing::Texture2D>
+        m_ExplosionTexture;
 
+    std::shared_ptr<bool> m_LifetimeToken =
+        std::make_shared<bool>(true);
+
+    float m_FireCooldown = 0.2f;
     float m_FireTimer = 0.0f;
 
     void Shoot();

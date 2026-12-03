@@ -24,7 +24,6 @@ namespace EngineMaxing
         int width,
         int height)
     {
-        // Initialize SDL
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
             std::cerr << SDL_GetError() << std::endl;
@@ -33,7 +32,6 @@ namespace EngineMaxing
 
         m_SDLInitialized = true;
 
-        // Configure OpenGL
         SDL_GL_SetAttribute(
             SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 
@@ -44,7 +42,6 @@ namespace EngineMaxing
             SDL_GL_CONTEXT_PROFILE_MASK,
             SDL_GL_CONTEXT_PROFILE_CORE);
 
-        // Create window
         m_Window = SDL_CreateWindow(
             title,
             width,
@@ -59,7 +56,6 @@ namespace EngineMaxing
             return false;
         }
 
-        // Create OpenGL context
         m_Context = SDL_GL_CreateContext(m_Window);
 
         if (!m_Context)
@@ -69,7 +65,6 @@ namespace EngineMaxing
             return false;
         }
 
-        // Initialize GLAD
         if (!gladLoadGLLoader(
             (GLADloadproc)SDL_GL_GetProcAddress))
         {
@@ -87,7 +82,6 @@ namespace EngineMaxing
 
         glViewport(0, 0, pixelWidth, pixelHeight);
 
-        // Enable VSync
         SDL_GL_SetSwapInterval(1);
 
         m_Running = true;

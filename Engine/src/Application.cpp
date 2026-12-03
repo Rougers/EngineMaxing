@@ -5,7 +5,6 @@
 
 namespace EngineMaxing
 {
-    // Constructor
 
     Application::Application(
         const char* title,
@@ -19,7 +18,6 @@ namespace EngineMaxing
     {
     }
 
-    // Run application
 
     int Application::Run()
     {
@@ -28,7 +26,6 @@ namespace EngineMaxing
 
         m_HasRun = true;
 
-        // Initialize window
 
         if (!m_Window.Initialize(
             m_Title.c_str(),
@@ -43,7 +40,6 @@ namespace EngineMaxing
             return 1;
         }
 
-        // Initialize renderer
 
         if (!m_Renderer.Initialize(
             m_Width,
@@ -57,12 +53,10 @@ namespace EngineMaxing
             return 1;
         }
 
-        // Initialize input
 
         m_Input =
             std::make_unique<InputManager>();
 
-        // Initialize game
 
         if (!OnCreate())
         {
@@ -81,11 +75,9 @@ namespace EngineMaxing
             << "Application started!"
             << std::endl;
 
-        // Game Loop
 
         while (m_Window.IsRunning())
         {
-            // Update time
 
             time.Update();
 
@@ -95,22 +87,18 @@ namespace EngineMaxing
                 0.25f
             );
 
-            // Process events
 
             m_Window.PollEvents();
 
             if (!m_Window.IsRunning())
                 break;
 
-            // Update input
 
             m_Input->Update();
 
-            // Update game
 
             OnUpdate(deltaTime);
 
-            // Clear screen
 
             m_Renderer.Clear(
                 0.0f,
@@ -119,16 +107,13 @@ namespace EngineMaxing
                 1.0f
             );
 
-            // Render game
 
             OnRender(m_Renderer);
 
-            // Present frame
 
             m_Window.SwapBuffers();
         }
 
-        // Shutdown game
 
         OnDestroy();
 
@@ -139,7 +124,6 @@ namespace EngineMaxing
         return 0;
     }
 
-    // Get ResourceManager
 
     ResourceManager&
         Application::GetResources()
@@ -147,15 +131,11 @@ namespace EngineMaxing
         return m_Resources;
     }
 
-    // Get InputManager
-
     InputManager&
         Application::GetInput()
     {
         return *m_Input;
     }
-
-    // Get Renderer
 
     Renderer&
         Application::GetRenderer()
@@ -163,14 +143,11 @@ namespace EngineMaxing
         return m_Renderer;
     }
 
-    // Get window width
-
     int Application::GetWidth() const
     {
         return m_Width;
     }
 
-    // Get window height
 
     int Application::GetHeight() const
     {

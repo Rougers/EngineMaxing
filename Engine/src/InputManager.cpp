@@ -34,7 +34,6 @@ namespace EngineMaxing
         if (!m_GamepadInitialized)
             return;
 
-        // Check disconnected gamepad
         if (m_Gamepad &&
             !SDL_GamepadConnected(m_Gamepad))
         {
@@ -42,7 +41,6 @@ namespace EngineMaxing
             m_Gamepad = nullptr;
         }
 
-        // Find connected gamepad
         if (!m_Gamepad)
         {
             int count = 0;
@@ -94,7 +92,6 @@ namespace EngineMaxing
             value, -1.0f, 1.0f
         );
 
-        // Analog stick deadzone
         if (std::abs(value) < 0.15f)
             return 0.0f;
 

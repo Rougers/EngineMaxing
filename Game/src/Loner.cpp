@@ -1,6 +1,8 @@
 #include "Loner.h"
 #include "Renderer.h"
 #include "Explosion.h"
+#include "EnemyProjectile.h"
+#include "Player.h"
 
 #include <vector>
 
@@ -45,23 +47,31 @@ Loner::Loner(
 
 void Loner::Update(float deltaTime)
 {
-    // Horizontal movement
 
     m_X += m_Speed * deltaTime;
 
-    // Update physics body
-
     m_Body.SetPosition(m_X, m_Y);
-
-    // Update animation
 
     m_Animation.Update(deltaTime);
 
-    // Destroy when outside the screen
 
     if (m_X - m_Width / 2.0f > m_ScreenWidth)
     {
         Destroy();
+        return;
+    }
+
+
+    if (m_X >= 0.0f && m_X <= m_ScreenWidth)
+    {
+        m_FireTimer += deltaTime;
+
+        if (m_FireTimer >= m_FireInterval)
+        {
+            Shoot();
+
+            m_FireTimer -= m_FireInterval;
+        }
     }
 }
 
@@ -84,7 +94,6 @@ void Loner::Render(
         64
     );
 
-    // Debug collider
 
     renderer.DrawRectangle(
         m_X,
@@ -126,4 +135,57 @@ void Loner::Explode()
     }
 
     Destroy();
+}
+
+void Loner::ConfigureShooting(
+    EngineMaxing::PhysicsWorld& physics,
+    Player& player,
+    std::shared_ptr<EngineMaxing::Texture2D> projectileTexture,
+    int screenHeight
+)
+{
+    m_Physics = &physics;
+
+    m_Player = &player;
+
+    m_PlayerLifetime = player.GetLifetimeToken();
+
+    m_ProjectileTexture = projectileTexture;
+
+    m_ScreenHeight = screenHeight;
+}
+
+void Loner::Shoot()
+{
+    if (!m_Level ||
+        !m_Physics ||
+        !m_Player ||
+        !m_ProjectileTexture)
+    {
+        return;
+    }
+
+
+    if (m_PlayerLifetime.expired())
+    {
+        m_Player = nullptr;
+
+        return;
+    }
+
+    if (m_Player->IsDestroyed())
+        return;
+
+    m_Level->AddActor(
+        std::make_unique<EnemyProjectile>(
+            m_ProjectileTexture,
+            *m_Physics,
+            m_X,
+            m_Y,
+            m_Player->GetX(),
+            m_Player->GetY(),
+            m_ScreenWidth,
+            m_ScreenHeight
+        )
+    );
 }

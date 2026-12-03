@@ -34,7 +34,6 @@ namespace EngineMaxing
             1.0f
         );
 
-        // Load shader through ResourceManager
 
         m_Shader = m_Resources.LoadShader(
             "sprite",
@@ -51,7 +50,6 @@ namespace EngineMaxing
             return false;
         }
 
-        // Quad vertices
 
         float vertices[] =
         {
@@ -67,7 +65,6 @@ namespace EngineMaxing
             1, 3, 2
         };
 
-        // Create OpenGL buffers
 
         glGenVertexArrays(1, &m_VAO);
         glGenBuffers(1, &m_VBO);
@@ -96,7 +93,6 @@ namespace EngineMaxing
             GL_STATIC_DRAW
         );
 
-        // Position attribute
 
         glVertexAttribPointer(
             0,
@@ -109,7 +105,6 @@ namespace EngineMaxing
 
         glEnableVertexAttribArray(0);
 
-        // Texture coordinate attribute
 
         glVertexAttribPointer(
             1,
@@ -126,7 +121,6 @@ namespace EngineMaxing
 
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-        // Enable transparency
 
         glEnable(GL_BLEND);
 
@@ -142,7 +136,6 @@ namespace EngineMaxing
         return true;
     }
 
-    // Clear screen
 
     void Renderer2D::Clear(
         float r,
@@ -156,7 +149,6 @@ namespace EngineMaxing
         glClear(GL_COLOR_BUFFER_BIT);
     }
 
-    // Draw rectangle
 
     void Renderer2D::DrawRectangle(
         float x,
@@ -199,7 +191,6 @@ namespace EngineMaxing
         );
     }
 
-    // Draw texture
 
     void Renderer2D::DrawTexture(
         const Texture2D& texture,
@@ -243,7 +234,6 @@ namespace EngineMaxing
         texture.Unbind();
     }
 
-    // Draw sprite sheet frame
 
     void Renderer2D::DrawSprite(
         const Texture2D& texture,
@@ -335,7 +325,6 @@ namespace EngineMaxing
         texture.Unbind();
     }
 
-    // Draw quad
 
     void Renderer2D::DrawQuad(
         float x,
@@ -385,7 +374,6 @@ namespace EngineMaxing
         glBindVertexArray(0);
     }
 
-    // Release resources
 
     void Renderer2D::Shutdown()
     {
