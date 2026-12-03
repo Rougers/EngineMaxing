@@ -11,6 +11,16 @@
         "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
         "VCPKG_TARGET_TRIPLET": "x64-windows"
       }
+    },
+    {
+      "name": "windows-asan",
+      "displayName": "Windows AddressSanitizer",
+      "inherits": "windows-debug",
+      "binaryDir": "${sourceDir}/build-asan",
+      "cacheVariables": {
+        "ENABLE_ASAN": "ON",
+        "CMAKE_CXX_FLAGS_DEBUG": "/Zi /Od /Ob0"
+      }
     }
   ]
 }
