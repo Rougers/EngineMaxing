@@ -106,6 +106,6 @@ Diogo Augusto - 2023110629
 
 Degree: Digital Games and Multimedia
 
-Institution: Politécnico de Leiria
+Institution: University of Leiria
 
 Academic Year: 2026/2027
