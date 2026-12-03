@@ -119,4 +119,9 @@ namespace EngineMaxing
     {
         return m_WorldID;
     }
+
+    bool PhysicsWorld::IsValid() const
+    {
+        return b2World_IsValid(m_WorldID);
+    }
 }

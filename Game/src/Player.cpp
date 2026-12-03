@@ -2,6 +2,7 @@
 #include "Renderer.h"
 #include "Missile.h"
 #include "Explosion.h"
+#include "Enemy.h"
 
 #include <algorithm>
 #include <cmath>
@@ -127,25 +128,27 @@ void Player::Render(
         64
     );
 
-    renderer.DrawRectangle(
-        m_Body.GetX(),
-        m_Body.GetY(),
-        48.0f,
-        48.0f,
-        0.0f,
-        0.0f,
-        1.0f,
-        0.0f,
-        0.25f
-    );
 }
 
 void Player::OnCollisionEnter(
     EngineMaxing::Actor& other
 )
 {
-    std::cout << "[Player] Collision started!"
-        << std::endl;
+    if (IsDestroyed() || other.IsDestroyed())
+        return;
+
+    Enemy* enemy = dynamic_cast<Enemy*>(&other);
+
+    if (enemy != nullptr)
+    {
+        std::cout
+            << "[Player] Collision with enemy!"
+            << std::endl;
+
+        enemy->Explode();
+
+        Explode();
+    }
 }
 
 void Player::OnCollisionExit(

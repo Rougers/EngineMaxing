@@ -82,18 +82,4 @@ void Rusher::Render(
         64,
         32
     );
-
-    // Debug collider
-
-    renderer.DrawRectangle(
-        m_X,
-        m_Y,
-        48.0f,
-        28.0f,
-        0.0f,
-        1.0f,
-        0.0f,
-        0.0f,
-        0.25f
-    );
 }

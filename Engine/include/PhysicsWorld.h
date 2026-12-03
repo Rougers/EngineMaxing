@@ -18,6 +18,8 @@ namespace EngineMaxing
 
         b2WorldId GetWorldID() const;
 
+        bool IsValid() const;
+
     private:
 
         void ProcessCollisionEvents();

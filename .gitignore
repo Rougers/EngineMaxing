@@ -19,3 +19,5 @@ vcpkg_installed/
 *.obj
 *.pdb
 *.lib
+
+/build-asan/

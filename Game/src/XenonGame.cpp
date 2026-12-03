@@ -1,12 +1,9 @@
 #include "XenonGame.h"
 #include "Player.h"
 #include "Renderer.h"
-#include "Loner.h"
-#include "Rusher.h"
 
 #include <iostream>
 #include <utility>
-
 
 XenonGame::XenonGame()
     : EngineMaxing::Application(
@@ -17,11 +14,9 @@ XenonGame::XenonGame()
 {
 }
 
-
 bool XenonGame::OnCreate()
 {
     auto& resources = GetResources();
-
     auto& input = GetInput();
 
     const int width = GetWidth();
@@ -60,6 +55,7 @@ bool XenonGame::OnCreate()
         ASSETS_PATH "/Textures/rusher.bmp"
     );
 
+
     if (!ship ||
         !backgroundTexture ||
         !foregroundTexture ||
@@ -80,9 +76,7 @@ bool XenonGame::OnCreate()
     m_Physics =
         std::make_unique<EngineMaxing::PhysicsWorld>();
 
-    if (!b2World_IsValid(
-        m_Physics->GetWorldID()
-    ))
+    if (!m_Physics->IsValid())
     {
         std::cerr
             << "Failed to initialize physics!"
@@ -112,7 +106,6 @@ bool XenonGame::OnCreate()
     m_Level =
         std::make_unique<EngineMaxing::Level>();
 
-
     auto player = std::make_unique<Player>(
         ship,
         input,
@@ -136,42 +129,17 @@ bool XenonGame::OnCreate()
     m_Level->AddActor(std::move(player));
 
 
-    auto loner = std::make_unique<Loner>(
-        lonerTexture,
-        *m_Physics,
-        -32.0f,
-        550.0f,
-        width
-    );
-
-    loner->ConfigureExplosion(
+    m_EnemySpawner = std::make_unique<EnemySpawner>(
         *m_Level,
-        explosionTexture
-    );
-
-    loner->ConfigureShooting(
         *m_Physics,
         *playerReference,
+        lonerTexture,
+        rusherTexture,
+        explosionTexture,
         enemyProjectileTexture,
+        width,
         height
     );
-
-    m_Level->AddActor(std::move(loner));
-
-
-    auto rusher = std::make_unique<Rusher>(
-        rusherTexture,
-        *m_Physics,
-        width * 0.75f,
-        height + 16.0f
-    );
-
-    rusher->ConfigureExplosion(
-        *m_Level,
-        explosionTexture
-    );
-
-    m_Level->AddActor(std::move(rusher));
 
     std::cout
         << "XenonGame initialized!"
@@ -180,16 +148,16 @@ bool XenonGame::OnCreate()
     return true;
 }
 
-
 void XenonGame::OnUpdate(float deltaTime)
 {
     m_Background->Update(deltaTime);
+
+    m_EnemySpawner->Update(deltaTime);
 
     m_Level->Update(deltaTime);
 
     m_Physics->Update(deltaTime);
 }
-
 
 void XenonGame::OnRender(
     EngineMaxing::Renderer& renderer
@@ -200,9 +168,10 @@ void XenonGame::OnRender(
     m_Level->Render(renderer);
 }
 
-
 void XenonGame::OnDestroy()
 {
+    m_EnemySpawner.reset();
+
     m_Level.reset();
 
     m_Background.reset();

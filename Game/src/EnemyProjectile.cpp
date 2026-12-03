@@ -1,6 +1,7 @@
 #include "EnemyProjectile.h"
 #include "Renderer.h"
 #include "Player.h"
+#include <cmath>
 
 #include <iostream>
 #include <cmath>
@@ -49,6 +50,12 @@ EnemyProjectile::EnemyProjectile(
         m_DirectionX = directionX / length;
         m_DirectionY = directionY / length;
     }
+
+
+    m_Rotation = std::atan2(
+        m_DirectionY,
+        m_DirectionX
+    ) * (180.0f / 3.14159265358979323846f);
 
 
     std::vector<int> frames;
@@ -104,19 +111,6 @@ void EnemyProjectile::Render(
         m_Animation.GetCurrentFrame(),
         16,
         16
-    );
-
-
-    renderer.DrawRectangle(
-        m_X,
-        m_Y,
-        12.0f,
-        12.0f,
-        0.0f,
-        1.0f,
-        1.0f,
-        0.0f,
-        0.25f
     );
 }
 

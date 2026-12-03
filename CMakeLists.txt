@@ -90,6 +90,7 @@ add_executable(Xenon2000
     Game/src/EnemyProjectile.cpp
     Game/src/Enemy.cpp
     Game/src/Rusher.cpp
+    Game/src/EnemySpawner.cpp
 
 )
 
@@ -110,3 +111,51 @@ target_compile_definitions(Xenon2000 PRIVATE
     ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/Assets"
 
 )
+
+# AddressSanitizer
+
+option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+
+if(ENABLE_ASAN)
+
+    if(MSVC)
+
+        target_compile_options(
+            EngineMaxing PRIVATE
+            /fsanitize=address
+            /Zi
+        )
+
+        target_compile_options(
+            Xenon2000 PRIVATE
+            /fsanitize=address
+            /Zi
+        )
+
+        target_link_options(
+            Xenon2000 PRIVATE
+            /INCREMENTAL:NO
+        )
+
+    else()
+
+        target_compile_options(
+            EngineMaxing PRIVATE
+            -fsanitize=address
+            -fno-omit-frame-pointer
+        )
+
+        target_compile_options(
+            Xenon2000 PRIVATE
+            -fsanitize=address
+            -fno-omit-frame-pointer
+        )
+
+        target_link_options(
+            Xenon2000 PRIVATE
+            -fsanitize=address
+        )
+
+    endif()
+
+endif()

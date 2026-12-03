@@ -4,6 +4,7 @@
 #include "Level.h"
 #include "ParallaxBackground.h"
 #include "PhysicsWorld.h"
+#include "EnemySpawner.h"
 
 #include <memory>
 
@@ -19,9 +20,7 @@ protected:
 
     bool OnCreate() override;
 
-    void OnUpdate(
-        float deltaTime
-    ) override;
+    void OnUpdate(float deltaTime) override;
 
     void OnRender(
         EngineMaxing::Renderer& renderer
@@ -31,12 +30,11 @@ protected:
 
 private:
 
-    std::unique_ptr<EngineMaxing::PhysicsWorld>
-        m_Physics;
+    std::unique_ptr<EngineMaxing::PhysicsWorld> m_Physics;
 
-    std::unique_ptr<EngineMaxing::ParallaxBackground>
-        m_Background;
+    std::unique_ptr<EngineMaxing::ParallaxBackground> m_Background;
 
-    std::unique_ptr<EngineMaxing::Level>
-        m_Level;
+    std::unique_ptr<EngineMaxing::Level> m_Level;
+
+    std::unique_ptr<EnemySpawner> m_EnemySpawner;
 };

@@ -93,20 +93,6 @@ void Missile::Render(
         m_FrameHeight
     );
 
-
-    renderer.DrawRectangle(
-        m_X,
-        m_Y,
-        12.0f,
-        24.0f,
-        0.0f,
-        0.0f,
-        1.0f,
-        0.0f,
-        0.25f
-    );
-
-
 }
 
 void Missile::OnCollisionEnter(
